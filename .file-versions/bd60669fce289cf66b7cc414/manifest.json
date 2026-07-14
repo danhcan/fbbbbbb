@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fileName": "mobile.html",
+  "entries": [
+    {
+      "id": "f9d6ec0f-b3ee-4ca7-b0c7-5bb51b76ed29",
+      "fileName": "mobile.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783984434406,
+      "source": "ai",
+      "prompt": "tạo mobile-responsive hoặc bản mobile riêng",
+      "size": 72506,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-f9d6ec0f-b3ee-4ca7-b0c7-5bb51b76ed29.html",
+      "promptSource": "message"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "cskh-frontend/public/chat.html",
+  "entry": "cskh-frontend/public/chat.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-14T00:36:56.880Z",
+  "updatedAt": "2026-07-14T00:36:56.880Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

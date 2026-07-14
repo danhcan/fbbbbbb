@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fileName": "cskh-frontend/public/reports.html",
+  "entries": [
+    {
+      "id": "e4813a6b-e935-4357-8ce4-b9b4d4cf841e",
+      "fileName": "cskh-frontend/public/reports.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783989049357,
+      "source": "ai",
+      "prompt": "Deploy frontend",
+      "size": 16119,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-e4813a6b-e935-4357-8ce4-b9b4d4cf841e.html",
+      "promptSource": "message"
+    }
+  ]
+}

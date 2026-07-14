@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "conversations.html",
+  "entry": "conversations.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-13T22:56:11.663Z",
+  "updatedAt": "2026-07-13T22:56:11.663Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

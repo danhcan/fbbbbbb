@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fileName": "ai-settings.html",
+  "entries": [
+    {
+      "id": "06d81611-eab6-498c-b79d-cba57c2ae556",
+      "fileName": "ai-settings.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783983785589,
+      "source": "ai",
+      "prompt": "tich hop api facebook de ket noi fanpage va messenger",
+      "size": 21591,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-06d81611-eab6-498c-b79d-cba57c2ae556.html",
+      "promptSource": "message"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "fileName": "cskh-frontend/public/customer.html",
+  "entries": [
+    {
+      "id": "6eda8302-998e-4b41-9356-c7f9db41fe03",
+      "fileName": "cskh-frontend/public/customer.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783989049341,
+      "source": "ai",
+      "prompt": "Deploy frontend",
+      "size": 16657,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-6eda8302-998e-4b41-9356-c7f9db41fe03.html",
+      "promptSource": "message"
+    },
+    {
+      "id": "513cb2f0-18a8-4076-9677-c4d72ada9f84",
+      "fileName": "cskh-frontend/public/customer.html",
+      "version": 2,
+      "label": "Version 2",
+      "createdAt": 1783990372661,
+      "source": "ai",
+      "prompt": "ok",
+      "size": 18523,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0002-513cb2f0-18a8-4076-9677-c4d72ada9f84.html",
+      "promptSource": "message"
+    }
+  ]
+}

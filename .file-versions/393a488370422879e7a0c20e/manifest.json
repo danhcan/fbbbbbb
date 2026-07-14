@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fileName": "cskh-frontend/public/mobile.html",
+  "entries": [
+    {
+      "id": "34d91127-08b5-4586-854d-f12dee51679a",
+      "fileName": "cskh-frontend/public/mobile.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783989049356,
+      "source": "ai",
+      "prompt": "Deploy frontend",
+      "size": 72506,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-34d91127-08b5-4586-854d-f12dee51679a.html",
+      "promptSource": "message"
+    }
+  ]
+}

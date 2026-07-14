@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "fileName": "cskh-frontend/public/facebook.html",
+  "entries": [
+    {
+      "id": "a5d5692b-40a0-4af1-bbbd-bda729dfa365",
+      "fileName": "cskh-frontend/public/facebook.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783989049342,
+      "source": "ai",
+      "prompt": "Deploy frontend",
+      "size": 38439,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-a5d5692b-40a0-4af1-bbbd-bda729dfa365.html",
+      "promptSource": "message"
+    },
+    {
+      "id": "d113afec-7f3c-4803-946c-f12e3a050450",
+      "fileName": "cskh-frontend/public/facebook.html",
+      "version": 2,
+      "label": "Version 2",
+      "createdAt": 1783990372660,
+      "source": "ai",
+      "prompt": "ok",
+      "size": 41802,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0002-d113afec-7f3c-4803-946c-f12e3a050450.html",
+      "promptSource": "message"
+    }
+  ]
+}

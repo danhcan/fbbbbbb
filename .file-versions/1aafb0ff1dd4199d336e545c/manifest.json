@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fileName": "chat.html",
+  "entries": [
+    {
+      "id": "86dc35f0-d417-4377-b926-e2679f09767c",
+      "fileName": "chat.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783990372605,
+      "source": "ai",
+      "prompt": "ok",
+      "size": 18655,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-86dc35f0-d417-4377-b926-e2679f09767c.html",
+      "promptSource": "message"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "c039b977-61fa-47fb-8408-642881733ea5/cskh-frontend/public/mobile.html",
+  "entry": "c039b977-61fa-47fb-8408-642881733ea5/cskh-frontend/public/mobile.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-14T02:51:36.603Z",
+  "updatedAt": "2026-07-14T02:51:36.603Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cơ sở tri thức — CSKH AI</title>
+<style>
+  :root {
+    --bg: #f8f9fb; --surface: #ffffff; --fg: #111318; --muted: #5f6577;
+    --border: #e2e5ec; --accent: #1a73e8; --accent-hover: #1557b0;
+    --success: #17a34a; --warning: #f59e0b; --danger: #dc2626;
+    --radius: 12px; --shadow-sm: 0 1px 3px rgba(0,0,0,.06); --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
+  .topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 16px; padding: 0 40px; height: 64px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .topbar-logo { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+  .topbar-logo svg { width: 28px; height: 28px; }
+  .topbar-nav { display: flex; gap: 4px; margin-left: 40px; }
+  .topbar-nav a { padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .15s; }
+  .topbar-nav a:hover { color: var(--fg); background: var(--bg); }
+  .topbar-nav a.active { color: var(--accent); background: rgba(26,115,232,.08); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .topbar-right .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+
+  .layout { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 240px; border-right: 1px solid var(--border); background: var(--surface); padding: 24px 16px; flex-shrink: 0; }
+  .sidebar h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; padding: 0 12px; }
+  .sidebar a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .15s; margin-bottom: 2px; }
+  .sidebar a:hover { color: var(--fg); background: var(--bg); }
+  .sidebar a.active { color: var(--accent); background: rgba(26,115,232,.08); }
+  .sidebar a svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .main { flex: 1; padding: 32px 40px; max-width: 960px; }
+  .main h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .main .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .search-box { flex: 1; position: relative; }
+  .search-box input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--surface); color: var(--fg); outline: none; transition: border-color .15s; }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 16px; height: 16px; }
+  .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; border: 1px solid var(--border); background: var(--surface); color: var(--fg); }
+  .btn:hover { border-color: var(--fg); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-hover); }
+
+  /* Category filter */
+  .categories { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .cat-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all .15s; }
+  .cat-btn:hover { border-color: var(--fg); color: var(--fg); }
+  .cat-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(26,115,232,.04); }
+
+  /* Article grid */
+  .article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .article-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; cursor: pointer; transition: all .15s; }
+  .article-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+  .article-card .cat-tag { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 5px; background: rgba(26,115,232,.08); color: var(--accent); margin-bottom: 10px; display: inline-block; }
+  .article-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+  .article-card p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  .article-card .meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+  .article-card .views { display: flex; align-items: center; gap: 4px; }
+  .article-card .ai-used { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 5px; background: rgba(139,92,246,.08); color: #8b5cf6; }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#1a73e8"/><path d="M8 10h12v1.5H8zm0 3.25h12v1.5H8zm0 3.25h8v1.5H8z" fill="#fff"/></svg>
+    CSKH AI
+  </div>
+  <div class="topbar-nav">
+    <a href="index.html">Tổng quan</a>
+    <a href="conversations.html">Cuộc trò chuyện</a>
+    <a href="customer.html">Khách hàng</a>
+    <a href="knowledge-base.html" class="active">Cơ sở tri thức</a>
+    <a href="reports.html">Báo cáo</a>
+    <a href="facebook.html">Facebook</a>
+    <a href="ai-settings.html">AI Cài đặt</a>
+  </div>
+  <div class="topbar-right"><div class="avatar">NQ</div></div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Cơ sở tri thức</h4>
+    <a href="knowledge-base.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      Tất cả bài viết
+    </a>
+    <a href="knowledge-base.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      FAQ
+    </a>
+    <a href="knowledge-base.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Chính sách
+    </a>
+    <a href="knowledge-base.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Mẫu phản hồi
+    </a>
+    <a href="facebook.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      Facebook
+    </a>
+  </aside>
+
+  <main class="main">
+    <h1>Cơ sở tri thức</h1>
+    <p class="subtitle">Quản lý câu trả lời mẫu, FAQ, chính sách — AI tự động gợi ý khi chat với khách hàng.</p>
+
+    <div class="toolbar" data-od-id="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Tìm bài viết, FAQ, chính sách..." id="search-input">
+      </div>
+      <button class="btn primary">+ Thêm bài viết</button>
+    </div>
+
+    <div class="categories" data-od-id="categories">
+      <button class="cat-btn active">Tất cả</button>
+      <button class="cat-btn">Vận chuyển</button>
+      <button class="cat-btn">Đổi trả</button>
+      <button class="cat-btn">Bảo hành</button>
+      <button class="cat-btn">Thanh toán</button>
+      <button class="cat-btn">Sản phẩm</button>
+      <button class="cat-btn">Khuyến mãi</button>
+    </div>
+
+    <div class="article-grid" data-od-id="article-grid">
+      <div class="article-card">
+        <span class="cat-tag">Vận chuyển</span>
+        <h3>Chính sách giao hàng và thời gian vận chuyển</h3>
+        <p>Đơn hàng trong nội thành: 1-2 ngày. Ngoại thành: 3-5 ngày. Đơn VIP: ưu tiên giao trong 1-2 ngày. Miễn phí vận chuyển cho đơn > 500K.</p>
+        <div class="meta">
+          <span class="views">342 lượt xem</span>
+          <span class="ai-used">AI dùng 89 lần</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <span class="cat-tag">Đổi trả</span>
+        <h3>Quy định đổi trả sản phẩm trong 30 ngày</h3>
+        <p>Khách hàng được đổi trả trong vòng 30 ngày nếu sản phẩm còn nguyên vẹn, đầy đủ phụ kiện. Miễn phí đổi trả cho sản phẩm lỗi.</p>
+        <div class="meta">
+          <span class="views">256 lượt xem</span>
+          <span class="ai-used">AI dùng 67 lần</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <span class="cat-tag">Bảo hành</span>
+        <h3>Chính sách bảo hành sản phẩm điện tử</h3>
+        <p>Sản phẩm điện tử được bảo hành 12 tháng. Bảo hành bao gồm lỗi kỹ thuật từ nhà sản xuất. Không bảo hành do hư hỏng vật lý.</p>
+        <div class="meta">
+          <span class="views">198 lượt xem</span>
+          <span class="ai-used">AI dùng 45 lần</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <span class="cat-tag">Thanh toán</span>
+        <h3>Các phương thức thanh toán được chấp nhận</h3>
+        <p>Chấp nhận: COD, chuyển khoản ngân hàng, thẻ tín dụng/ghi nợ, ví điện tử (MoMo, ZaloPay, VNPay). Trả góp 0% cho đơn > 3 triệu.</p>
+        <div class="meta">
+          <span class="views">178 lượt xem</span>
+          <span class="ai-used">AI dùng 38 lần</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <span class="cat-tag">FAQ</span>
+        <h3>Câu hỏi thường gặp về đơn hàng</h3>
+        <p>Tổng hợp 25 câu hỏi thường gặp nhất: theo dõi đơn, thời gian giao, phí vận chuyển, đổi trả, hủy đơn...</p>
+        <div class="meta">
+          <span class="views">521 lượt xem</span>
+          <span class="ai-used">AI dùng 156 lần</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <span class="cat-tag">Khuyến mãi</span>
+        <h3>Chương trình khuyến mãi tháng 7/2026</h3>
+        <p>Giảm 10% cho đơn > 2 triệu, miễn phí vận chuyển cho đơn > 500K, tặng voucher 200K cho khách VIP.</p>
+        <div class="meta">
+          <span class="views">89 lượt xem</span>
+          <span class="ai-used">AI dùng 12 lần</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <span class="cat-tag">Sản phẩm</span>
+        <h3>Hướng dẫn sử dụng iPhone 15 Series</h3>
+        <p>Hướng dẫn cài đặt ban đầu, chuyển dữ liệu từ iPhone cũ, các tính năng mới, mẹo tiết kiệm pin.</p>
+        <div class="meta">
+          <span class="views">312 lượt xem</span>
+          <span class="ai-used">AI dùng 78 lần</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <span class="cat-tag">Vận chuyển</span>
+        <h3>Đối tác vận chuyển và mã tracking</h3>
+        <p>Giao hàng nhanh: GHN, GHTK, J&T Express. Đơn hàng > 5 triệu: Viettel Post miễn phí. Mã tracking gửi qua SMS và email.</p>
+        <div class="meta">
+          <span class="views">145 lượt xem</span>
+          <span class="ai-used">AI dùng 34 lần</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Category filter
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Search
+  document.getElementById('search-input').addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.article-card').forEach(card => {
+      const text = card.textContent.toLowerCase();
+      card.style.display = text.includes(q) ? '' : 'none';
+    });
+  });
+</script>
+
+</body>
+</html>

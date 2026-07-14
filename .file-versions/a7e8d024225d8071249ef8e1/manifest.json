@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "fileName": "dashboard.html",
+  "entries": [
+    {
+      "id": "a88f5761-ad25-455a-be6e-0aed865c1522",
+      "fileName": "dashboard.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783983785607,
+      "source": "ai",
+      "prompt": "tich hop api facebook de ket noi fanpage va messenger",
+      "size": 14655,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-a88f5761-ad25-455a-be6e-0aed865c1522.html",
+      "promptSource": "message"
+    },
+    {
+      "id": "702508ae-e83b-4212-ab17-a760691c99f8",
+      "fileName": "dashboard.html",
+      "version": 2,
+      "label": "Version 2",
+      "createdAt": 1783990372661,
+      "source": "ai",
+      "prompt": "ok",
+      "size": 16951,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0002-702508ae-e83b-4212-ab17-a760691c99f8.html",
+      "promptSource": "message"
+    }
+  ]
+}

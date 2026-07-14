@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "fileName": "index.html",
+  "entries": [
+    {
+      "id": "94d1b1b3-d6c7-4016-b8f1-36ed4b7ac181",
+      "fileName": "index.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783983785605,
+      "source": "ai",
+      "prompt": "tich hop api facebook de ket noi fanpage va messenger",
+      "size": 9471,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-94d1b1b3-d6c7-4016-b8f1-36ed4b7ac181.html",
+      "promptSource": "message"
+    },
+    {
+      "id": "2faf906e-d6a5-418e-b039-23c88ac5a744",
+      "fileName": "index.html",
+      "version": 2,
+      "label": "Version 2",
+      "createdAt": 1783984434424,
+      "source": "ai",
+      "prompt": "tạo mobile-responsive hoặc bản mobile riêng",
+      "size": 10092,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0002-2faf906e-d6a5-418e-b039-23c88ac5a744.html",
+      "promptSource": "message"
+    }
+  ]
+}

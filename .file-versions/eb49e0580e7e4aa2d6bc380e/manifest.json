@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fileName": "cskh-frontend/public/ai-settings.html",
+  "entries": [
+    {
+      "id": "45d5163f-d2a9-415c-9c31-0d507816062c",
+      "fileName": "cskh-frontend/public/ai-settings.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783989049339,
+      "source": "ai",
+      "prompt": "Deploy frontend",
+      "size": 21591,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-45d5163f-d2a9-415c-9c31-0d507816062c.html",
+      "promptSource": "message"
+    }
+  ]
+}

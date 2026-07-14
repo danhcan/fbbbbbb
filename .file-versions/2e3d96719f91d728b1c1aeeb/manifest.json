@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "fileName": "cskh-frontend/public/conversations.html",
+  "entries": [
+    {
+      "id": "f04ed4a0-5e36-4674-ae51-06d44dc1d70d",
+      "fileName": "cskh-frontend/public/conversations.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783989049341,
+      "source": "ai",
+      "prompt": "Deploy frontend",
+      "size": 16764,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-f04ed4a0-5e36-4674-ae51-06d44dc1d70d.html",
+      "promptSource": "message"
+    },
+    {
+      "id": "cfcbb95e-14c3-4a88-8dc8-e570c3962618",
+      "fileName": "cskh-frontend/public/conversations.html",
+      "version": 2,
+      "label": "Version 2",
+      "createdAt": 1783990372660,
+      "source": "ai",
+      "prompt": "ok",
+      "size": 20669,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0002-cfcbb95e-14c3-4a88-8dc8-e570c3962618.html",
+      "promptSource": "message"
+    }
+  ]
+}

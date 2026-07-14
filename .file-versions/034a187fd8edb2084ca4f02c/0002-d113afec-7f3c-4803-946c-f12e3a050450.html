@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facebook Integration — CSKH AI</title>
+<style>
+  :root {
+    --bg: #f8f9fb; --surface: #ffffff; --fg: #111318; --muted: #5f6577;
+    --border: #e2e5ec; --accent: #1a73e8; --accent-hover: #1557b0;
+    --success: #17a34a; --warning: #f59e0b; --danger: #dc2626;
+    --radius: 12px; --shadow-sm: 0 1px 3px rgba(0,0,0,.06); --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+    --fb-blue: #1877f2; --fb-blue-light: rgba(24,119,242,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
+
+  /* Topbar */
+  .topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 16px; padding: 0 40px; height: 64px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .topbar-logo { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+  .topbar-logo svg { width: 28px; height: 28px; }
+  .topbar-nav { display: flex; gap: 4px; margin-left: 40px; }
+  .topbar-nav a { padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .15s; }
+  .topbar-nav a:hover { color: var(--fg); background: var(--bg); }
+  .topbar-nav a.active { color: var(--accent); background: rgba(26,115,232,.08); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .topbar-right .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+
+  .layout { display: flex; min-height: calc(100vh - 64px); }
+
+  /* Sidebar */
+  .sidebar { width: 240px; border-right: 1px solid var(--border); background: var(--surface); padding: 24px 16px; flex-shrink: 0; }
+  .sidebar h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; padding: 0 12px; }
+  .sidebar a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .15s; margin-bottom: 2px; }
+  .sidebar a:hover { color: var(--fg); background: var(--bg); }
+  .sidebar a.active { color: var(--accent); background: rgba(26,115,232,.08); }
+  .sidebar a svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .main { flex: 1; padding: 32px 40px; max-width: 960px; }
+  .main h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .main .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  /* Connection Status Banner */
+  .status-banner {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px; border-radius: var(--radius);
+    margin-bottom: 28px; border: 1px solid;
+  }
+  .status-banner.connected { background: rgba(23,163,74,.06); border-color: rgba(23,163,74,.2); }
+  .status-banner.disconnected { background: rgba(220,38,38,.04); border-color: rgba(220,38,38,.15); }
+  .status-banner .icon-circle {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .status-banner.connected .icon-circle { background: rgba(23,163,74,.12); color: var(--success); }
+  .status-banner.disconnected .icon-circle { background: rgba(220,38,38,.1); color: var(--danger); }
+  .status-banner .info { flex: 1; }
+  .status-banner .info h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+  .status-banner .info p { font-size: 13px; color: var(--muted); }
+  .status-badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px;
+    border-radius: 999px; letter-spacing: 0.02em;
+  }
+  .status-badge.online { background: rgba(23,163,74,.12); color: var(--success); }
+  .status-badge.offline { background: rgba(220,38,38,.1); color: var(--danger); }
+
+  /* Section */
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .section-header h2 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .section-body { padding: 22px; }
+
+  /* Buttons */
+  .btn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; border: 1px solid var(--border); background: var(--surface); color: var(--fg); display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: var(--fg); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn.fb { background: var(--fb-blue); color: #fff; border-color: var(--fb-blue); }
+  .btn.fb:hover { background: #166fe5; }
+  .btn.danger { color: var(--danger); border-color: rgba(220,38,38,.3); }
+  .btn.danger:hover { background: rgba(220,38,38,.06); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* Connect steps */
+  .connect-steps { display: flex; gap: 20px; margin-bottom: 28px; }
+  .step-card {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; position: relative;
+  }
+  .step-card.done { border-color: rgba(23,163,74,.3); }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 700; margin-bottom: 14px;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  }
+  .step-card.done .step-num { background: rgba(23,163,74,.1); color: var(--success); border-color: rgba(23,163,74,.3); }
+  .step-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .step-card p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+  .step-connector {
+    position: absolute; top: 38px; right: -14px;
+    width: 28px; height: 2px; background: var(--border); z-index: 1;
+  }
+  .step-card.done .step-connector { background: var(--success); }
+  .step-card:last-child .step-connector { display: none; }
+
+  /* Fanpage list */
+  .page-list { display: flex; flex-direction: column; gap: 12px; }
+  .page-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px; border: 1px solid var(--border); border-radius: 10px;
+    transition: all .15s;
+  }
+  .page-item:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+  .page-item.connected { border-color: rgba(23,163,74,.3); background: rgba(23,163,74,.02); }
+  .page-avatar {
+    width: 48px; height: 48px; border-radius: 10px;
+    display: grid; place-items: center; flex-shrink: 0;
+    font-size: 18px; font-weight: 700; color: #fff;
+  }
+  .page-avatar.p1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .page-avatar.p2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .page-avatar.p3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .page-info { flex: 1; }
+  .page-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .page-info .meta { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+  .page-actions { display: flex; gap: 8px; }
+
+  /* Webhook config */
+  .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .config-item label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .config-item input, .config-item select {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 14px; background: var(--surface);
+    color: var(--fg); outline: none; transition: border-color .15s;
+    font-family: inherit;
+  }
+  .config-item input:focus, .config-item select:focus { border-color: var(--accent); }
+  .config-item .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .config-item.full { grid-column: 1 / -1; }
+  .config-item code {
+    display: block; padding: 12px 14px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    color: var(--muted); word-break: break-all; margin-top: 6px;
+  }
+
+  /* Permissions */
+  .perm-list { display: flex; flex-direction: column; gap: 10px; }
+  .perm-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px;
+  }
+  .perm-item .check {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: grid; place-items: center; flex-shrink: 0;
+    font-size: 12px; font-weight: 700;
+  }
+  .perm-item .check.granted { background: rgba(23,163,74,.12); color: var(--success); }
+  .perm-item .check.pending { background: rgba(245,158,11,.12); color: var(--warning); }
+  .perm-item .perm-info { flex: 1; }
+  .perm-item .perm-info h4 { font-size: 14px; font-weight: 500; }
+  .perm-item .perm-info p { font-size: 12px; color: var(--muted); }
+
+  /* AI Bot toggle */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info h4 { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .toggle-info p { font-size: 13px; color: var(--muted); }
+  .toggle {
+    width: 44px; height: 24px; border-radius: 12px;
+    background: var(--border); cursor: pointer; position: relative;
+    transition: background .2s; flex-shrink: 0;
+  }
+  .toggle.on { background: var(--success); }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; transition: transform .2s;
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Webhook log */
+  .webhook-log { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; }
+  .log-entry { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .log-entry:last-child { border-bottom: none; }
+  .log-time { color: var(--muted); white-space: nowrap; min-width: 140px; }
+  .log-method { font-weight: 600; min-width: 50px; }
+  .log-method.get { color: var(--success); }
+  .log-method.post { color: var(--accent); }
+  .log-status { min-width: 40px; }
+  .log-status.ok { color: var(--success); }
+  .log-status.err { color: var(--danger); }
+  .log-path { color: var(--muted); }
+
+  /* Tab switcher */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .tab { padding: 10px 20px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; }
+  .tab:hover { color: var(--fg); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Token display */
+  .token-display {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: var(--bg); border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .token-display code {
+    flex: 1; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-size: 13px; color: var(--muted); overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .token-display .btn { flex-shrink: 0; padding: 6px 12px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<nav class="topbar" data-od-id="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#1a73e8"/><path d="M8 10h12v1.5H8zm0 3.25h12v1.5H8zm0 3.25h8v1.5H8z" fill="#fff"/></svg>
+    CSKH AI
+  </div>
+  <div class="topbar-nav">
+    <a href="index.html">Tổng quan</a>
+    <a href="conversations.html">Cuộc trò chuyện</a>
+    <a href="customer.html">Khách hàng</a>
+    <a href="knowledge-base.html">Cơ sở tri thức</a>
+    <a href="reports.html">Báo cáo</a>
+    <a href="facebook.html" class="active">Facebook</a>
+  </div>
+  <div class="topbar-right"><div class="avatar">NQ</div></div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar" data-od-id="sidebar">
+    <h4>Facebook</h4>
+    <a href="facebook.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      Tổng quan
+    </a>
+    <a href="facebook.html#pages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Fanpage
+    </a>
+    <a href="facebook.html#webhook">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Webhook
+    </a>
+    <a href="facebook.html#bot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      AI Bot
+    </a>
+  </aside>
+
+  <main class="main">
+    <h1>Kết nối Facebook</h1>
+    <p class="subtitle">Kết nối Fanpage và Messenger để bắt đầu chăm sóc khách hàng qua Facebook.</p>
+
+    <!-- Connection Status -->
+    <div class="status-banner connected" data-od-id="connection-status">
+      <div class="icon-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      </div>
+      <div class="info">
+        <h3>Đã kết nối Facebook</h3>
+        <p>2 Fanpage đang hoạt động · Messenger webhook đang chạy</p>
+      </div>
+      <span class="status-badge online">Đang hoạt động</span>
+    </div>
+
+    <!-- Connect Steps -->
+    <div class="connect-steps" data-od-id="connect-steps">
+      <div class="step-card done">
+        <div class="step-num">1</div>
+        <div class="step-connector"></div>
+        <h3>Đăng nhập Facebook</h3>
+        <p>Cho phép CSKH AI truy cập Fanpage của bạn.</p>
+        <button class="btn" disabled style="opacity:.6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Đã xác thực
+        </button>
+      </div>
+      <div class="step-card done">
+        <div class="step-num">2</div>
+        <div class="step-connector"></div>
+        <h3>Chọn Fanpage</h3>
+        <p>Chọn các Fanpage muốn kết nối với hệ thống CSKH.</p>
+        <button class="btn" disabled style="opacity:.6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          2 Fanpage đã chọn
+        </button>
+      </div>
+      <div class="step-card done">
+        <div class="step-num">3</div>
+        <h3>Cấu hình Webhook</h3>
+        <p>Thiết lập webhook URL để nhận tin nhắn từ Messenger.</p>
+        <button class="btn" disabled style="opacity:.6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Webhook đang hoạt động
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" data-od-id="fb-tabs">
+      <div class="tab active" onclick="switchTab(this, 'pages')">Fanpage</div>
+      <div class="tab" onclick="switchTab(this, 'webhook')">Webhook</div>
+      <div class="tab" onclick="switchTab(this, 'permissions')">Quyền truy cập</div>
+      <div class="tab" onclick="switchTab(this, 'bot')">AI Bot</div>
+      <div class="tab" onclick="switchTab(this, 'logs')">Nhật ký</div>
+    </div>
+
+    <!-- Tab: Fanpages -->
+    <div id="tab-pages">
+      <div class="section" data-od-id="fanpage-section">
+        <div class="section-header">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+            Fanpage đã kết nối
+          </h2>
+          <button class="btn fb" onclick="connectNewPage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Kết nối Fanpage mới
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="page-list">
+            <div class="page-item connected" data-od-id="page-1">
+              <div class="page-avatar p1">TE</div>
+              <div class="page-info">
+                <h4>TechStore Official</h4>
+                <div class="meta">
+                  <span>12,458 người theo dõi</span>
+                  <span>·</span>
+                  <span style="color:var(--success)">● Đang hoạt động</span>
+                </div>
+              </div>
+              <div class="page-actions">
+                <button class="btn" onclick="viewPageStats('TechStore Official')">Thống kê</button>
+                <button class="btn danger" onclick="disconnectPage('TechStore Official')">Ngắt kết nối</button>
+              </div>
+            </div>
+
+            <div class="page-item connected" data-od-id="page-2">
+              <div class="page-avatar p2">SA</div>
+              <div class="page-info">
+                <h4>SalePro Vietnam</h4>
+                <div class="meta">
+                  <span>8,234 người theo dõi</span>
+                  <span>·</span>
+                  <span style="color:var(--success)">● Đang hoạt động</span>
+                </div>
+              </div>
+              <div class="page-actions">
+                <button class="btn" onclick="viewPageStats('SalePro Vietnam')">Thống kê</button>
+                <button class="btn danger" onclick="disconnectPage('SalePro Vietnam')">Ngắt kết nối</button>
+              </div>
+            </div>
+
+            <div class="page-item" style="border-style:dashed;justify-content:center;padding:28px;cursor:pointer" onclick="connectNewPage()" data-od-id="page-add">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span style="color:var(--muted);font-size:14px;font-weight:500;margin-left:4px">Thêm Fanpage</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page Stats -->
+      <div class="section" data-od-id="page-stats">
+        <div class="section-header">
+          <h2>Thống kê nhanh — 7 ngày qua</h2>
+        </div>
+        <div class="section-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px">
+            <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums">847</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:500;margin-top:4px">Tin nhắn Messenger</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px">
+            <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:var(--success)">92%</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:500;margin-top:4px">Tỷ lệ phản hồi</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px">
+            <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums">3.2<span style="font-size:14px;color:var(--muted)">phút</span></div>
+            <div style="font-size:12px;color:var(--muted);font-weight:500;margin-top:4px">Thời gian phản hồi TB</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px">
+            <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:var(--fb-blue)">156</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:500;margin-top:4px">Cuộc hội thoại mới</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Webhook -->
+    <div id="tab-webhook" style="display:none">
+      <div class="section" data-od-id="webhook-config">
+        <div class="section-header">
+          <h2>Cấu hình Webhook</h2>
+          <button class="btn" onclick="testWebhook()">Test Webhook</button>
+        </div>
+        <div class="section-body">
+          <div class="config-grid">
+            <div class="config-item full">
+              <label>Webhook URL</label>
+              <input type="url" value="https://cskh-api.yourdomain.com/webhook/facebook" id="webhook-url">
+              <div class="hint">Facebook sẽ gửi tin nhắn đến URL này. Đảm bảo server đang lắng nghe.</div>
+            </div>
+            <div class="config-item">
+              <label>Verify Token</label>
+              <div class="token-display">
+                <code id="verify-token">cskh_verify_2026_xK9mP</code>
+                <button class="btn" onclick="copyToken('verify-token')">Sao chép</button>
+              </div>
+              <div class="hint">Dùng token này khi cấu hình webhook trong Facebook Developer.</div>
+            </div>
+            <div class="config-item">
+              <label>App Secret</label>
+              <div class="token-display">
+                <code>••••••••••••••••••••••••••••</code>
+                <button class="btn" onclick="toggleSecret()">Hiện</button>
+              </div>
+              <div class="hint">Từ Facebook Developer Dashboard → App Settings → Basic.</div>
+            </div>
+            <div class="config-item">
+              <label>Page Access Token</label>
+              <div class="token-display">
+                <code id="page-token">EAAQmv0g3ZCpsBAPZA...</code>
+                <button class="btn" onclick="copyToken('page-token')">Sao chép</button>
+              </div>
+              <div class="hint">Token cho Fanpage đã kết nối. Tự động làm mới.</div>
+            </div>
+            <div class="config-item">
+              <label>Webhook Version</label>
+              <select>
+                <option>v19.0 (Latest)</option>
+                <option>v18.0</option>
+                <option>v17.0</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:20px">
+            <label style="font-size:13px;font-weight:500;color:var(--muted);display:block;margin-bottom:8px">Subscribe Fields</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="padding:5px 12px;border-radius:6px;background:rgba(24,119,242,.08);color:var(--fb-blue);font-size:13px;font-weight:500">messages</span>
+              <span style="padding:5px 12px;border-radius:6px;background:rgba(24,119,242,.08);color:var(--fb-blue);font-size:13px;font-weight:500">messaging_postbacks</span>
+              <span style="padding:5px 12px;border-radius:6px;background:rgba(24,119,242,.08);color:var(--fb-blue);font-size:13px;font-weight:500">messaging_optins</span>
+              <span style="padding:5px 12px;border-radius:6px;background:rgba(24,119,242,.08);color:var(--fb-blue);font-size:13px;font-weight:500">message_deliveries</span>
+              <span style="padding:5px 12px;border-radius:6px;background:rgba(24,119,242,.08);color:var(--fb-blue);font-size:13px;font-weight:500">messaging_reads</span>
+              <span style="padding:5px 12px;border-radius:6px;background:rgba(26,115,232,.08);color:var(--accent);font-size:13px;font-weight:500">+ Thêm field</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" data-od-id="webhook-test">
+        <div class="section-header">
+          <h2>Kết quả test Webhook</h2>
+        </div>
+        <div class="section-body">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(23,163,74,.06);border:1px solid rgba(23,163,74,.2);border-radius:8px;margin-bottom:12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+              <div style="font-size:14px;font-weight:500;color:var(--success)">Webhook hoạt động bình thường</div>
+              <div style="font-size:13px;color:var(--muted)">Server trả lời 200 OK trong 128ms · Lần test cuối: 09:32 hôm nay</div>
+            </div>
+          </div>
+          <button class="btn" onclick="testWebhook()" id="test-btn">Test lại</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Permissions -->
+    <div id="tab-permissions" style="display:none">
+      <div class="section" data-od-id="permissions-section">
+        <div class="section-header">
+          <h2>Quyền truy cập Facebook API</h2>
+          <button class="btn">Yêu cầu thêm quyền</button>
+        </div>
+        <div class="section-body">
+          <div class="perm-list">
+            <div class="perm-item">
+              <div class="check granted">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="perm-info">
+                <h4>pages_messaging</h4>
+                <p>Nhận và gửi tin nhắn Messenger qua Fanpage</p>
+              </div>
+              <span class="status-badge online">Đã cấp</span>
+            </div>
+            <div class="perm-item">
+              <div class="check granted">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="perm-info">
+                <h4>pages_show_list</h4>
+                <p>Xem danh sách Fanpage mà người dùng quản lý</p>
+              </div>
+              <span class="status-badge online">Đã cấp</span>
+            </div>
+            <div class="perm-item">
+              <div class="check granted">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="perm-info">
+                <h4>pages_manage_metadata</h4>
+                <p>Quản lý cài đặt và cấu hình Fanpage</p>
+              </div>
+              <span class="status-badge online">Đã cấp</span>
+            </div>
+            <div class="perm-item">
+              <div class="check granted">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="perm-info">
+                <h4>pages_read_engagement</h4>
+                <p>Đọc dữ liệu tương tác của Fanpage</p>
+              </div>
+              <span class="status-badge online">Đã cấp</span>
+            </div>
+            <div class="perm-item">
+              <div class="check pending">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              </div>
+              <div class="perm-info">
+                <h4>instagram_manage_messages</h4>
+                <p>Quản lý tin nhắn Instagram (tùy chọn)</p>
+              </div>
+              <span class="status-badge offline">Chưa cấp</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: AI Bot -->
+    <div id="tab-bot" style="display:none">
+      <div class="section" data-od-id="bot-settings">
+        <div class="section-header">
+          <h2>Cài đặt AI Bot cho Messenger</h2>
+          <button class="btn primary" onclick="saveBotSettings()">Lưu cài đặt</button>
+        </div>
+        <div class="section-body">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Tự động trả lời bằng AI</h4>
+              <p>Bot AI tự động phản hồi tin nhắn đầu tiên của khách hàng</p>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Phân loại tự động</h4>
+              <p>AI phân loại yêu cầu khách hàng (vận chuyển, đổi trả, bảo hành...)</p>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Gợi ý phản hồi cho nhân viên</h4>
+              <p>Hiển thị gợi ý AI trong giao diện chat khi nhân viên đang xử lý</p>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Chuyển tiếp khi AI không chắc chắn</h4>
+              <p>Tự động chuyển tin nhắn sang nhân viên khi AI không tự tin trả lời</p>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Gửi tin nhắn chào mừng</h4>
+              <p>Tự động gửi tin nhắn chào mừng khi khách hàng nhắn tin lần đầu</p>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Bot ngoài giờ làm việc</h4>
+              <p>AI trả lời tự động khi nhân viên offline (sau 18h, cuối tuần)</p>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" data-od-id="bot-greeting">
+        <div class="section-header">
+          <h2>Tin nhắn chào mừng</h2>
+        </div>
+        <div class="section-body">
+          <div class="config-grid">
+            <div class="config-item full">
+              <label>Nội dung tin nhắn chào</label>
+              <textarea style="width:100%;min-height:80px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;resize:vertical;outline:none" rows="3">Xin chào! 👋 Chào mừng bạn đến với TechStore. Mình có thể giúp gì cho bạn? Gửi tin nhắn và mình sẽ phản hồi trong giây lát!</textarea>
+              <div class="hint">Sử dụng {customer_name} để xưng tên khách hàng.</div>
+            </div>
+            <div class="config-item">
+              <label>Độ trễ trả lời (giây)</label>
+              <input type="number" value="2" min="0" max="30">
+              <div class="hint">Độ trễ giả lập để tin nhắn tự nhiên hơn.</div>
+            </div>
+            <div class="config-item">
+              <label>Ngôn ngữ mặc định</label>
+              <select>
+                <option>Tiếng Việt</option>
+                <option>English</option>
+                <option>Tự động phát hiện</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Logs -->
+    <div id="tab-logs" style="display:none">
+      <div class="section" data-od-id="webhook-logs">
+        <div class="section-header">
+          <h2>Nhật ký Webhook</h2>
+          <button class="btn" onclick="clearLogs()">Xóa nhật ký</button>
+        </div>
+        <div class="section-body">
+          <div class="webhook-log">
+            <div class="log-entry">
+              <span class="log-time">14/07 09:32:18</span>
+              <span class="log-method post">POST</span>
+              <span class="log-status ok">200</span>
+              <span class="log-path">/webhook/facebook — message_received</span>
+            </div>
+            <div class="log-entry">
+              <span class="log-time">14/07 09:32:15</span>
+              <span class="log-method post">POST</span>
+              <span class="log-status ok">200</span>
+              <span class="log-path">/webhook/facebook — message_delivered</span>
+            </div>
+            <div class="log-entry">
+              <span class="log-time">14/07 09:31:42</span>
+              <span class="log-method get">GET</span>
+              <span class="log-status ok">200</span>
+              <span class="log-path">/webhook/facebook — verification</span>
+            </div>
+            <div class="log-entry">
+              <span class="log-time">14/07 09:30:11</span>
+              <span class="log-method post">POST</span>
+              <span class="log-status ok">200</span>
+              <span class="log-path">/webhook/facebook — messaging_postback</span>
+            </div>
+            <div class="log-entry">
+              <span class="log-time">14/07 09:28:55</span>
+              <span class="log-method post">POST</span>
+              <span class="log-status ok">200</span>
+              <span class="log-path">/webhook/facebook — message_received</span>
+            </div>
+            <div class="log-entry">
+              <span class="log-time">14/07 09:27:33</span>
+              <span class="log-method post">POST</span>
+              <span class="log-status err">500</span>
+              <span class="log-path">/webhook/facebook — message_received (retry 1/3)</span>
+            </div>
+            <div class="log-entry">
+              <span class="log-time">14/07 09:25:00</span>
+              <span class="log-method get">GET</span>
+              <span class="log-status ok">200</span>
+              <span class="log-path">/webhook/facebook — health_check</span>
+            </div>
+            <div class="log-entry">
+              <span class="log-time">14/07 09:20:12</span>
+              <span class="log-method post">POST</span>
+              <span class="log-status ok">200</span>
+              <span class="log-path">/webhook/facebook — message_received</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Tab switching
+  function switchTab(el, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('[id^="tab-"]').forEach(p => p.style.display = 'none');
+    document.getElementById('tab-' + tab).style.display = '';
+  }
+
+  // Connect new page (simulated)
+  function connectNewPage() {
+    const name = prompt('Nhập tên Fanpage cần kết nối:');
+    if (name) {
+      alert('Đang kết nối Fanpage "' + name + '"...\n\nTrong thực tế, bạn sẽ được chuyển đến Facebook OAuth để cấp quyền.');
+    }
+  }
+
+  // Disconnect page
+  function disconnectPage(name) {
+    if (confirm('Bạn có chắc muốn ngắt kết nối Fanpage "' + name + '"?\n\nTất cả tin nhắn từ Fanpage này sẽ không còn được đồng bộ.')) {
+      alert('Đã ngắt kết nối Fanpage "' + name + '"');
+    }
+  }
+
+  // View page stats
+  function viewPageStats(name) {
+    alert('Xem thống kê chi tiết cho Fanpage "' + name + '"');
+  }
+
+  // Copy token
+  function copyToken(id) {
+    const el = document.getElementById(id);
+    navigator.clipboard.writeText(el.textContent).then(() => {
+      const btn = el.parentElement.querySelector('.btn');
+      const original = btn.textContent;
+      btn.textContent = 'Đã sao chép!';
+      setTimeout(() => btn.textContent = original, 1500);
+    });
+  }
+
+  // Toggle secret visibility
+  function toggleSecret() {
+    const code = event.target.previousElementSibling;
+    if (code.textContent.includes('•')) {
+      code.textContent = 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6';
+      event.target.textContent = 'Ẩn';
+    } else {
+      code.textContent = '••••••••••••••••••••••••••••';
+      event.target.textContent = 'Hiện';
+    }
+  }
+
+  // Test webhook
+  function testWebhook() {
+    const btn = document.getElementById('test-btn');
+    btn.textContent = 'Đang test...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Test lại';
+      btn.disabled = false;
+      alert('Webhook test thành công!\n\nTrả lời: 200 OK\nThời gian: 128ms');
+    }, 1200);
+  }
+
+  // Save bot settings
+  async function saveBotSettings() {
+    const toggles = document.querySelectorAll('#tab-bot .toggle');
+    const settings = {
+      auto_reply: toggles[0]?.classList.contains('on'),
+      auto_classify: toggles[1]?.classList.contains('on'),
+      suggest_reply: toggles[2]?.classList.contains('on'),
+      forward_on_uncertain: toggles[3]?.classList.contains('on'),
+      welcome_message: toggles[4]?.classList.contains('on'),
+      off_hours_bot: toggles[5]?.classList.contains('on'),
+    };
+    const result = await api.createAIRule({ name: 'messenger_bot', config: settings });
+    if (result) {
+      alert('Đã lưu cài đặt AI Bot!');
+    } else {
+      alert('Lỗi lưu cài đặt. Vui lòng thử lại.');
+    }
+  }
+
+  // Clear logs
+  async function clearLogs() {
+    if (confirm('Xóa toàn bộ nhật ký webhook?')) {
+      document.querySelector('.webhook-log').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">Chưa có nhật ký nào</div>';
+    }
+  }
+
+  // Load fanpages from API
+  async function loadFanpages() {
+    const data = await api.getFanpages();
+    if (data && data.length > 0) {
+      const list = document.querySelector('.page-list');
+      const addBtn = document.querySelector('[data-od-id="page-add"]');
+      list.innerHTML = data.map(p => `
+        <div class="page-item connected" data-od-id="page-${p.id}">
+          <div class="page-avatar p1">${(p.name || 'FP').slice(0, 2).toUpperCase()}</div>
+          <div class="page-info">
+            <h4>${escHtml(p.name || 'Fanpage')}</h4>
+            <div class="meta">
+              <span>${p.followers || 0} người theo dõi</span>
+              <span>·</span>
+              <span style="color:var(--success)">● Đang hoạt động</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <button class="btn" onclick="viewPageStats('${escHtml(p.name)}')">Thống kê</button>
+            <button class="btn danger" onclick="disconnectPage('${escHtml(p.name)}')">Ngắt kết nối</button>
+          </div>
+        </div>
+      `).join('') + (addBtn ? addBtn.outerHTML : '');
+
+      // Update stats
+      const totalMessages = data.reduce((sum, p) => sum + (p.messages_7d || 0), 0);
+      const statsEl = document.querySelector('[data-od-id="page-stats"] .section-body');
+      if (statsEl && totalMessages > 0) {
+        statsEl.querySelector('div:nth-child(1) div:first-child').textContent = totalMessages;
+      }
+    }
+  }
+
+  // Load webhook logs from API
+  async function loadWebhookLogs() {
+    const data = await api.getWebhookLogs();
+    if (data && data.length > 0) {
+      const logEl = document.querySelector('.webhook-log');
+      logEl.innerHTML = data.slice(0, 10).map(l => `
+        <div class="log-entry">
+          <span class="log-time">${l.created_at ? new Date(l.created_at).toLocaleString('vi-VN') : ''}</span>
+          <span class="log-method ${l.method === 'GET' ? 'get' : 'post'}">${l.method || 'POST'}</span>
+          <span class="log-status ${(l.status_code || 200) < 400 ? 'ok' : 'err'}">${l.status_code || 200}</span>
+          <span class="log-path">${escHtml(l.path || '/webhook')} — ${escHtml(l.event_type || 'message')}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  function escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Update webhook URL to real backend
+  document.addEventListener('DOMContentLoaded', () => {
+    const webhookInput = document.getElementById('webhook-url');
+    if (webhookInput) webhookInput.value = API_BASE + '/webhook';
+    loadFanpages();
+    loadWebhookLogs();
+  });
+</script>
+
+<script src="api.js"></script>
+
+</body>
+</html>

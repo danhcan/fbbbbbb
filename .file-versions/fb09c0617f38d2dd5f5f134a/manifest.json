@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fileName": "knowledge-base.html",
+  "entries": [
+    {
+      "id": "99de81ed-544e-4782-b799-5a3bec60f2de",
+      "fileName": "knowledge-base.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1783983785606,
+      "source": "ai",
+      "prompt": "tich hop api facebook de ket noi fanpage va messenger",
+      "size": 12977,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-99de81ed-544e-4782-b799-5a3bec60f2de.html",
+      "promptSource": "message"
+    }
+  ]
+}

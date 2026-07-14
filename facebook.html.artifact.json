@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "facebook.html",
+  "entry": "facebook.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-13T23:01:56.514Z",
+  "updatedAt": "2026-07-13T23:01:56.514Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

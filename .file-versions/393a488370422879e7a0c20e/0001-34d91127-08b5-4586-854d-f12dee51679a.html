@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>CSKH AI — Mobile</title>
+<style>
+:root {
+  --bg: #f2f3f5; --surface: #ffffff; --fg: #111318; --muted: #6b7280;
+  --border: #e5e7eb; --accent: #1a73e8; --accent-hover: #1557b0;
+  --success: #16a34a; --warning: #f59e0b; --danger: #dc2626;
+  --radius: 12px; --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 56px; --header-h: 52px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font:15px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+
+/* ===== APP SHELL ===== */
+.app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:480px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+
+/* Status bar simulation */
+.status-bar{height:calc(20px + var(--safe-top));padding-top:var(--safe-top);background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding-left:20px;padding-right:20px;font-size:12px;font-weight:600;flex-shrink:0}
+.status-bar .time{font-variant-numeric:tabular-nums}
+.status-bar .icons{display:flex;gap:5px;align-items:center}
+.status-bar .icons svg{width:16px;height:16px}
+
+/* Header */
+.header{height:var(--header-h);padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;z-index:10}
+.header .logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.header .logo svg{width:26px;height:26px}
+.header .back-btn{width:36px;height:36px;border-radius:8px;border:none;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--fg);flex-shrink:0}
+.header .title{flex:1;font-size:17px;font-weight:600;letter-spacing:-0.01em}
+.header .avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0}
+.header .badge-dot{position:relative}
+.header .badge-dot::after{content:'';position:absolute;top:-1px;right:-1px;width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid var(--surface)}
+
+/* Content area */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.content::-webkit-scrollbar{display:none}
+
+/* Bottom nav */
+.bottom-nav{height:var(--nav-h);padding-bottom:var(--safe-bottom);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:stretch;flex-shrink:0;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:500;color:var(--muted);cursor:pointer;transition:color .15s;position:relative;-webkit-tap-highlight-color:transparent;padding:4px 0}
+.nav-item svg{width:22px;height:22px;transition:color .15s}
+.nav-item.active{color:var(--accent)}
+.nav-item .nav-badge{position:absolute;top:4px;right:calc(50% - 18px);min-width:16px;height:16px;border-radius:8px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+
+/* ===== SCREEN SYSTEM ===== */
+.screen{display:none;flex-direction:column;min-height:100%}
+.screen.active{display:flex}
+
+/* ===== DASHBOARD ===== */
+.dash-greeting{padding:20px 16px 12px}
+.dash-greeting h1{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:2px}
+.dash-greeting p{font-size:13px;color:var(--muted)}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.kpi .label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.kpi .value{font-size:24px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .change{font-size:11px;margin-top:4px;font-weight:500}
+.kpi .change.up{color:var(--success)}
+.kpi .change.down{color:var(--danger)}
+.kpi.wide{grid-column:1/-1}
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:0 16px 12px;overflow:hidden}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.section-head h2{font-size:14px;font-weight:600}
+.section-head a{font-size:12px;color:var(--accent);text-decoration:none;font-weight:500}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;padding:16px;height:160px}
+.chart-bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;opacity:.7;transition:opacity .2s;position:relative;min-height:8px}
+.chart-bar:hover{opacity:1}
+.chart-bar::after{content:attr(data-label);position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+.activity-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.activity-dot.g{background:var(--success)}.activity-dot.b{background:var(--accent)}.activity-dot.y{background:var(--warning)}
+.activity-text{font-size:13px;line-height:1.4}
+.activity-text strong{font-weight:600}
+.activity-time{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Recent convos on dashboard */
+.recent-conv{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+.recent-conv:last-child{border-bottom:none}
+.recent-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0}
+.recent-body{flex:1;min-width:0}
+.recent-name{font-size:14px;font-weight:600}
+.recent-msg{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.recent-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.recent-status{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px}
+.recent-status.open{background:rgba(22,163,74,.08);color:var(--success)}
+.recent-status.pending{background:rgba(245,158,11,.08);color:var(--warning)}
+.unread-badge{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* ===== CONVERSATIONS ===== */
+.conv-search{padding:12px 16px;display:flex;gap:8px}
+.conv-search .search-wrap{flex:1;position:relative}
+.conv-search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:var(--surface);color:var(--fg);outline:none}
+.conv-search input:focus{border-color:var(--accent)}
+.conv-search .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.conv-search .search-icon svg{width:18px;height:18px}
+.filter-scroll{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.filter-scroll::-webkit-scrollbar{display:none}
+.filter-pill{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer;transition:all .15s;flex-shrink:0}
+.filter-pill.active{border-color:var(--accent);color:var(--accent);background:rgba(26,115,232,.04)}
+.conv-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;text-decoration:none;color:inherit}
+.conv-item:active{background:rgba(0,0,0,.03)}
+.conv-item.unread{background:rgba(26,115,232,.02)}
+.conv-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;color:#fff;flex-shrink:0}
+.conv-body{flex:1;min-width:0}
+.conv-top{display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap}
+.conv-name{font-weight:600;font-size:14px}
+.conv-channel{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;letter-spacing:0.02em}
+.conv-channel.fb{background:rgba(24,119,242,.08);color:#1877f2}
+.conv-channel.zalo{background:rgba(0,110,231,.08);color:#006ee7}
+.conv-channel.web{background:rgba(26,115,232,.08);color:var(--accent)}
+.conv-channel.ai{background:rgba(139,92,246,.08);color:#8b5cf6}
+.conv-msg{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.conv-meta{display:flex;align-items:center;gap:6px;margin-top:4px}
+.conv-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.conv-status{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px}
+.conv-status.open{background:rgba(22,163,74,.08);color:var(--success)}
+.conv-status.pending{background:rgba(245,158,11,.08);color:var(--warning)}
+.conv-status.closed{background:rgba(107,114,128,.08);color:var(--muted)}
+.conv-ai-tag{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:rgba(139,92,246,.08);color:#8b5cf6}
+.conv-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+
+/* ===== CHAT ===== */
+.chat-header-bar{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.chat-avatar{width:36px;height:36px;border-radius:50%;background:#6366f1;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;flex-shrink:0}
+.chat-info{flex:1;min-width:0}
+.chat-info h3{font-size:15px;font-weight:600}
+.chat-info .meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.online-dot{width:6px;height:6px;border-radius:50%;background:var(--success)}
+.chat-channel-tag{font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px;background:rgba(24,119,242,.08);color:#1877f2;flex-shrink:0}
+.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg-group{display:flex;flex-direction:column;gap:2px}
+.msg-label{font-size:11px;font-weight:500;color:var(--muted);padding:0 8px}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.45}
+.msg.customer{align-self:flex-start;background:#e8f5e9;border-bottom-left-radius:4px}
+.msg.agent{align-self:flex-end;background:#e3f2fd;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-end;background:#f3e8ff;border-bottom-right-radius:4px;border:1px dashed rgba(139,92,246,.3)}
+.msg .ai-badge{font-size:10px;font-weight:600;color:#8b5cf6;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px}
+.msg.system{align-self:center;background:rgba(0,0,0,.04);color:var(--muted);font-size:12px;padding:6px 14px;border-radius:999px}
+.ai-panel-mobile{background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;flex-shrink:0}
+.ai-panel-mobile .ai-toggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#8b5cf6;cursor:pointer;padding:4px 0}
+.ai-panel-mobile .ai-toggle svg{width:16px;height:16px}
+.ai-suggestions{display:none;flex-direction:column;gap:8px;padding-top:10px}
+.ai-suggestions.show{display:flex}
+.ai-sug{padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.4;cursor:pointer;transition:all .15s;background:var(--bg)}
+.ai-sug:active{border-color:#8b5cf6;background:rgba(139,92,246,.04)}
+.ai-sug .label{font-size:10px;font-weight:600;color:#8b5cf6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px}
+.quick-reply-bar{display:flex;gap:6px;padding:8px 16px;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.quick-reply-bar::-webkit-scrollbar{display:none}
+.quick-reply{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--muted);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.chat-input-bar{padding:10px 16px;padding-bottom:calc(10px + var(--safe-bottom));background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:flex-end;gap:8px;flex-shrink:0}
+.chat-input-bar textarea{flex:1;min-height:40px;max-height:100px;padding:9px 12px;border:1px solid var(--border);border-radius:20px;font-size:14px;font-family:inherit;resize:none;outline:none;line-height:1.4;background:var(--bg)}
+.chat-input-bar textarea:focus{border-color:var(--accent)}
+.send-btn{width:40px;height:40px;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.send-btn:active{transform:scale(.95)}
+
+/* ===== FACEBOOK ===== */
+.fb-status{margin:12px 16px;padding:14px 16px;border-radius:var(--radius);display:flex;align-items:center;gap:12px;border:1px solid}
+.fb-status.connected{background:rgba(22,163,74,.04);border-color:rgba(22,163,74,.15)}
+.fb-status .icon-circle{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:rgba(22,163,74,.1);color:var(--success)}
+.fb-status .info h3{font-size:14px;font-weight:600}
+.fb-status .info p{font-size:12px;color:var(--muted)}
+.fb-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(22,163,74,.1);color:var(--success);flex-shrink:0}
+.fb-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fb-tabs::-webkit-scrollbar{display:none}
+.fb-tab{padding:10px 14px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;flex-shrink:0}
+.fb-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.page-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.page-card:last-child{border-bottom:none}
+.page-icon{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.page-card .info{flex:1}
+.page-card .info h4{font-size:14px;font-weight:600}
+.page-card .info .meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.page-card .actions{display:flex;gap:6px}
+.btn-sm{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--muted);cursor:pointer}
+.btn-sm:active{background:var(--bg)}
+.btn-sm.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-sm.danger{color:var(--danger);border-color:rgba(220,38,38,.3)}
+.fb-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.fb-stat{text-align:center;padding:14px 8px;background:var(--bg);border-radius:10px}
+.fb-stat .val{font-size:22px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.fb-stat .lbl{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info h4{font-size:14px;font-weight:500;margin-bottom:1px}
+.toggle-info p{font-size:12px;color:var(--muted)}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--border);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--success)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ===== MORE GRID ===== */
+.more-header{padding:20px 16px 12px}
+.more-header h1{font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 20px}
+.more-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px;transition:all .15s}
+.more-card:active{background:var(--bg);transform:scale(.98)}
+.more-card .icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.more-card h3{font-size:15px;font-weight:600}
+.more-card p{font-size:12px;color:var(--muted);line-height:1.4}
+.section-divider{padding:8px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)}
+
+/* ===== SUB-SCREENS (KB, Reports, Customer, AI Settings) ===== */
+.sub-header{padding:16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.sub-header h1{font-size:20px;font-weight:700;letter-spacing:-0.02em;margin-bottom:2px}
+.sub-header p{font-size:13px;color:var(--muted)}
+.search-bar{padding:12px 16px;display:flex;gap:8px}
+.search-bar .sw{flex:1;position:relative}
+.search-bar input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:var(--surface);color:var(--fg);outline:none}
+.search-bar .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search-bar .si svg{width:18px;height:18px}
+.cat-scroll{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-pill{padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.cat-pill.active{border-color:var(--accent);color:var(--accent)}
+.article-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:0 16px 10px;padding:16px}
+.article-card .cat-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;background:rgba(26,115,232,.08);color:var(--accent);display:inline-block;margin-bottom:8px}
+.article-card h3{font-size:14px;font-weight:600;margin-bottom:4px;line-height:1.4}
+.article-card p{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px}
+.article-card .meta{display:flex;gap:10px;font-size:11px;color:var(--muted)}
+.article-card .ai-used{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:rgba(139,92,246,.08);color:#8b5cf6}
+
+/* Customer profile */
+.cust-header{background:var(--surface);border-bottom:1px solid var(--border);padding:20px 16px;display:flex;gap:16px;align-items:flex-start}
+.cust-avatar{width:56px;height:56px;border-radius:50%;background:#6366f1;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:600;flex-shrink:0}
+.cust-info h2{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+.cust-info .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.cust-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;font-weight:500;padding:3px 8px;border-radius:5px;background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.tag.vip{background:rgba(26,115,232,.08);color:var(--accent);border-color:rgba(26,115,232,.2)}
+.cust-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
+.cust-stat{text-align:center;padding:12px 4px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.cust-stat .val{font-size:18px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.cust-stat .lbl{font-size:11px;color:var(--muted);font-weight:500}
+.order-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.order-item:last-child{border-bottom:none}
+.order-info{flex:1}
+.order-info h4{font-size:14px;font-weight:600}
+.order-info .meta{font-size:12px;color:var(--muted)}
+.order-price{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;flex-shrink:0}
+.order-status{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;flex-shrink:0}
+.order-status.shipping{background:rgba(26,115,232,.08);color:var(--accent)}
+.order-status.delivered{background:rgba(22,163,74,.08);color:var(--success)}
+.order-status.cancelled{background:rgba(220,38,38,.08);color:var(--danger)}
+
+/* Reports */
+.date-scroll{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.date-scroll::-webkit-scrollbar{display:none}
+.date-pill{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.date-pill.active{border-color:var(--accent);color:var(--accent);background:rgba(26,115,232,.04)}
+.perf-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.perf-item:last-child{border-bottom:none}
+.perf-rank{width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0}
+.perf-rank.top{background:rgba(26,115,232,.1);color:var(--accent)}
+.perf-info{flex:1}
+.perf-info h4{font-size:14px;font-weight:600}
+.perf-info .meta{font-size:12px;color:var(--muted)}
+.perf-score{text-align:right;flex-shrink:0}
+.perf-score .val{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.perf-score .lbl{font-size:10px;color:var(--muted)}
+
+/* AI Settings */
+.setting-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:0 16px 12px;overflow:hidden}
+.setting-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.setting-head .icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+.setting-head h2{font-size:15px;font-weight:600}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:14px;font-weight:500}
+.setting-desc{font-size:12px;color:var(--muted);margin-top:1px}
+.rule-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin:0 16px 8px}
+.rule-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.rule-name{font-size:14px;font-weight:600}
+.rule-status{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.rule-status.active{background:rgba(22,163,74,.08);color:var(--success)}
+.rule-desc{font-size:12px;color:var(--muted);line-height:1.4}
+
+/* Back button overlay */
+.screen-topbar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.screen-topbar .back{width:36px;height:36px;border-radius:8px;border:none;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--fg)}
+.screen-topbar .title{font-size:17px;font-weight:600}
+
+/* Channel cards */
+.ch-card{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.ch-card:last-child{border-bottom:none}
+.ch-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+.ch-info{flex:1}
+.ch-name{font-size:14px;font-weight:600}
+.ch-status{font-size:12px;color:var(--success)}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="time" id="status-time">9:41</span>
+    <div class="icons">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <!-- Main header -->
+  <div class="header" id="main-header">
+    <div class="logo">
+      <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#1a73e8"/><path d="M8 10h12v1.5H8zm0 3.25h12v1.5H8zm0 3.25h8v1.5H8z" fill="#fff"/></svg>
+      CSKH AI
+    </div>
+    <div style="flex:1"></div>
+    <div class="avatar badge-dot">NQ</div>
+  </div>
+
+  <!-- Content area -->
+  <div class="content" id="content">
+
+    <!-- ===== SCREEN: DASHBOARD ===== -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="dash-greeting">
+        <h1>Xin chào, Quỳnh</h1>
+        <p>Thứ Hai, 14/07/2026 — 09:32</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">Tin nhắn mới</div>
+          <div class="value">127</div>
+          <div class="change up">+18% hôm qua</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Chờ xử lý</div>
+          <div class="value">12</div>
+          <div class="change down">+3 từ đầu giờ</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Phản hồi TB</div>
+          <div class="value">4.2<small style="font-size:12px;color:var(--muted)"> phút</small></div>
+          <div class="change up">-0.8 phút</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Hài lòng</div>
+          <div class="value">94<small style="font-size:12px;color:var(--muted)">%</small></div>
+          <div class="change up">+2%</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Tin nhắn theo ngày</h2>
+          <a href="#" onclick="showSubScreen('reports');return false">Chi tiết</a>
+        </div>
+        <div class="chart-bars">
+          <div class="chart-bar" style="height:45%" data-label="T2"></div>
+          <div class="chart-bar" style="height:62%" data-label="T3"></div>
+          <div class="chart-bar" style="height:58%" data-label="T4"></div>
+          <div class="chart-bar" style="height:75%" data-label="T5"></div>
+          <div class="chart-bar" style="height:50%" data-label="T6"></div>
+          <div class="chart-bar" style="height:30%" data-label="T7"></div>
+          <div class="chart-bar" style="height:82%" data-label="CN"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Hoạt động gần đây</h2>
+        </div>
+        <div class="activity-item"><div class="activity-dot g"></div><div><div class="activity-text"><strong>Nguyễn Văn A</strong> được AI phân loại → VIP</div><div class="activity-time">2 phút trước</div></div></div>
+        <div class="activity-item"><div class="activity-dot b"></div><div><div class="activity-text">Cuộc thoại #4821 chuyển sang <strong>Trần Minh B</strong></div><div class="activity-time">8 phút trước</div></div></div>
+        <div class="activity-item"><div class="activity-dot y"></div><div><div class="activity-text">AI phát hiện khiếu nại — <strong>ticket #903</strong></div><div class="activity-time">15 phút trước</div></div></div>
+        <div class="activity-item"><div class="activity-dot g"></div><div><div class="activity-text">Bot trả lời 8 câu hỏi FAQ thành công</div><div class="activity-time">22 phút trước</div></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Hội thoại gần đây</h2>
+          <a href="#" onclick="switchTab(1);return false">Xem tất cả</a>
+        </div>
+        <a href="#" class="recent-conv" onclick="switchTab(2);return false">
+          <div class="recent-avatar" style="background:#6366f1">LM</div>
+          <div class="recent-body">
+            <div class="recent-name">Lê Thị Mai</div>
+            <div class="recent-msg">Tôi muốn hỏi về đơn hàng #3821...</div>
+          </div>
+          <div class="recent-meta">
+            <span class="recent-time">09:28</span>
+            <span class="recent-status open">Mở</span>
+          </div>
+        </a>
+        <a href="#" class="recent-conv" onclick="switchTab(2);return false">
+          <div class="recent-avatar" style="background:#17a34a">DH</div>
+          <div class="recent-body">
+            <div class="recent-name">Phạm Đức Hùng</div>
+            <div class="recent-msg">Cảm ơn bạn đã hỗ trợ!</div>
+          </div>
+          <div class="recent-meta">
+            <span class="recent-time">09:15</span>
+            <span class="recent-status" style="background:rgba(107,114,128,.08);color:var(--muted)">Đóng</span>
+          </div>
+        </a>
+        <a href="#" class="recent-conv" onclick="switchTab(2);return false">
+          <div class="recent-avatar" style="background:#f59e0b">MT</div>
+          <div class="recent-body">
+            <div class="recent-name">Hoàng Minh Tuấn</div>
+            <div class="recent-msg">Sản phẩm có bảo hành không?</div>
+          </div>
+          <div class="recent-meta">
+            <span class="recent-time">09:02</span>
+            <span class="recent-status pending">Chờ</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: CONVERSATIONS ===== -->
+    <div class="screen" id="screen-conversations">
+      <div class="conv-search">
+        <div class="search-wrap">
+          <div class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <input type="text" placeholder="Tìm tên, nội dung, ticket..." id="conv-search-input">
+        </div>
+      </div>
+      <div class="filter-scroll">
+        <button class="filter-pill active" onclick="filterConv(this,'all')">Tất cả</button>
+        <button class="filter-pill" onclick="filterConv(this,'messenger')">Messenger</button>
+        <button class="filter-pill" onclick="filterConv(this,'zalo')">Zalo</button>
+        <button class="filter-pill" onclick="filterConv(this,'web')">Web Chat</button>
+        <button class="filter-pill" onclick="filterConv(this,'ai')">AI Auto</button>
+      </div>
+
+      <div id="conv-list">
+        <a href="#" class="conv-item unread" data-ch="messenger" onclick="switchTab(2);return false">
+          <div class="conv-avatar" style="background:#6366f1">LM</div>
+          <div class="conv-body">
+            <div class="conv-top"><span class="conv-name">Lê Thị Mai</span><span class="conv-channel fb">Messenger</span><span class="conv-ai-tag">AI gợi ý</span></div>
+            <div class="conv-msg">Tôi muốn hỏi về đơn hàng #3821, tại sao chưa nhận được hàng?</div>
+            <div class="conv-meta"><span class="conv-time">09:28</span><span class="conv-status open">Đang mở</span></div>
+          </div>
+          <div class="conv-right"><div class="unread-badge"></div></div>
+        </a>
+        <a href="#" class="conv-item" data-ch="zalo" onclick="switchTab(2);return false">
+          <div class="conv-avatar" style="background:#17a34a">DH</div>
+          <div class="conv-body">
+            <div class="conv-top"><span class="conv-name">Phạm Đức Hùng</span><span class="conv-channel zalo">Zalo</span></div>
+            <div class="conv-msg">Cảm ơn bạn đã hỗ trợ! Tôi rất hài lòng.</div>
+            <div class="conv-meta"><span class="conv-time">09:15</span><span class="conv-status closed">Đã đóng</span></div>
+          </div>
+        </a>
+        <a href="#" class="conv-item unread" data-ch="web" onclick="switchTab(2);return false">
+          <div class="conv-avatar" style="background:#f59e0b">MT</div>
+          <div class="conv-body">
+            <div class="conv-top"><span class="conv-name">Hoàng Minh Tuấn</span><span class="conv-channel web">Web Chat</span></div>
+            <div class="conv-msg">Sản phẩm có bảo hành không? Tôi muốn biết chính sách...</div>
+            <div class="conv-meta"><span class="conv-time">09:02</span><span class="conv-status pending">Chờ xử lý</span></div>
+          </div>
+          <div class="conv-right"><div class="unread-badge"></div></div>
+        </a>
+        <a href="#" class="conv-item unread" data-ch="messenger" onclick="switchTab(2);return false">
+          <div class="conv-avatar" style="background:#dc2626">TH</div>
+          <div class="conv-body">
+            <div class="conv-top"><span class="conv-name">Nguyễn Thanh Hà</span><span class="conv-channel fb">Messenger</span></div>
+            <div class="conv-msg">Tôi muốn đổi trả sản phẩm, đơn hàng #3790 bị lỗi...</div>
+            <div class="conv-meta"><span class="conv-time">08:47</span><span class="conv-status open">Đang mở</span></div>
+          </div>
+          <div class="conv-right"><div class="unread-badge"></div></div>
+        </a>
+        <a href="#" class="conv-item" data-ch="ai" onclick="switchTab(2);return false">
+          <div class="conv-avatar" style="background:#1a73e8">VT</div>
+          <div class="conv-body">
+            <div class="conv-top"><span class="conv-name">Vũ Thị Lan</span><span class="conv-channel ai">AI Auto</span></div>
+            <div class="conv-msg">Bot: Cảm ơn bạn! Đơn hàng #3815 đang được xử lý...</div>
+            <div class="conv-meta"><span class="conv-time">08:30</span><span class="conv-status open">Đang mở</span></div>
+          </div>
+        </a>
+        <a href="#" class="conv-item unread" data-ch="messenger" onclick="switchTab(2);return false">
+          <div class="conv-avatar" style="background:#8b5cf6">TN</div>
+          <div class="conv-body">
+            <div class="conv-top"><span class="conv-name">Trần Văn Nam</span><span class="conv-channel fb">Messenger</span><span class="conv-ai-tag">VIP</span></div>
+            <div class="conv-msg">Tôi cần hỗ trợ gấp về vấn đề thanh toán...</div>
+            <div class="conv-meta"><span class="conv-time">08:12</span><span class="conv-status pending">Chờ xử lý</span></div>
+          </div>
+          <div class="conv-right"><div class="unread-badge"></div></div>
+        </a>
+        <a href="#" class="conv-item" data-ch="zalo" onclick="switchTab(2);return false">
+          <div class="conv-avatar" style="background:#6366f1">DH</div>
+          <div class="conv-body">
+            <div class="conv-top"><span class="conv-name">Đỗ Thị Hương</span><span class="conv-channel zalo">Zalo</span></div>
+            <div class="conv-msg">Phiền bạn gửi lại hóa đơn cho đơn hàng #3780...</div>
+            <div class="conv-meta"><span class="conv-time">07:55</span><span class="conv-status closed">Đã đóng</span></div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: CHAT ===== -->
+    <div class="screen" id="screen-chat">
+      <div class="chat-header-bar">
+        <div class="chat-avatar">LM</div>
+        <div class="chat-info">
+          <h3>Lê Thị Mai</h3>
+          <div class="meta"><span class="online-dot"></span> Đang hoạt động</div>
+        </div>
+        <span class="chat-channel-tag">Messenger</span>
+      </div>
+
+      <div class="messages" id="chat-messages">
+        <div class="msg system">AI phân loại: Yêu cầu vận chuyển — Ưu tiên: Trung bình</div>
+        <div class="msg-group">
+          <span class="msg-label">Lê Thị Mai — 09:24</span>
+          <div class="msg customer">Chào bạn, tôi muốn hỏi về đơn hàng #3821. Đã 5 ngày chưa nhận được hàng.</div>
+        </div>
+        <div class="msg-group">
+          <span class="msg-label">AI Auto — 09:24</span>
+          <div class="msg ai"><div class="ai-badge">AI Assistant</div>Chào chị Mai, em đã kiểm tra đơn #3821. Đơn đang vận chuyển, dự kiến giao 1-2 ngày tới. Mã vận đơn: VNP-3821-TK.</div>
+        </div>
+        <div class="msg-group">
+          <span class="msg-label">Lê Thị Mai — 09:26</span>
+          <div class="msg customer">Nhưng tôi cần gấp lắm, có cách nào giao nhanh hơn không?</div>
+        </div>
+        <div class="msg-group">
+          <span class="msg-label">Nguyễn Quỳnh — 09:28</span>
+          <div class="msg agent">Chị Mai thân mến, em đã liên hệ đơn vị vận chuyển để ưu tiên giao đơn của chị trong ngày mai. Em sẽ cập nhật lại nhé!</div>
+        </div>
+        <div class="msg-group">
+          <span class="msg-label">Lê Thị Mai — 09:30</span>
+          <div class="msg customer">Vâng, cảm ơn bạn nhiều!</div>
+        </div>
+      </div>
+
+      <div class="ai-panel-mobile">
+        <div class="ai-toggle" onclick="toggleAIPanel()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          AI Assistant
+          <svg style="margin-left:auto;width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="ai-suggestions" id="ai-suggestions">
+          <div class="ai-sug" onclick="useAISug(this)">
+            <div class="label">Phân loại tự động</div>
+            Đơn #3821 đang vận chuyển. Mã: VNP-3821-TK. Dự kiến giao 1-2 ngày.
+          </div>
+          <div class="ai-sug" onclick="useAISug(this)">
+            <div class="label">Phản hồi nhanh</div>
+            Chị Mai thân mến, em đã ưu tiên giao đơn của chị. Dự kiến ngày mai nhận được. Em sẽ gửi mã vận đơn mới!
+          </div>
+          <div class="ai-sug" onclick="useAISug(this)">
+            <div class="label">Knowledge Base</div>
+            Chính sách: Đơn VIP giao trong 1-2 ngày. Miễn phí ship cho đơn &gt; 500K.
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-reply-bar">
+        <button class="quick-reply" onclick="insertQR(this)">Cảm ơn bạn đã liên hệ!</button>
+        <button class="quick-reply" onclick="insertQR(this)">Em sẽ kiểm tra ngay</button>
+        <button class="quick-reply" onclick="insertQR(this)">Đơn hàng đang xử lý</button>
+        <button class="quick-reply" onclick="insertQR(this)">Cho em xin thông tin đơn</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <textarea id="chat-input" placeholder="Nhập tin nhắn..." rows="1"></textarea>
+        <button class="send-btn" onclick="sendMsg()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: FACEBOOK ===== -->
+    <div class="screen" id="screen-facebook">
+      <div class="fb-status connected">
+        <div class="icon-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+        </div>
+        <div class="info">
+          <h3>Đã kết nối Facebook</h3>
+          <p>2 Fanpage hoạt động</p>
+        </div>
+        <span class="fb-badge">Online</span>
+      </div>
+
+      <div class="fb-tabs">
+        <div class="fb-tab active" onclick="switchFBTab(this,'fb-pages')">Fanpage</div>
+        <div class="fb-tab" onclick="switchFBTab(this,'fb-bot')">AI Bot</div>
+        <div class="fb-tab" onclick="switchFBTab(this,'fb-webhook')">Webhook</div>
+        <div class="fb-tab" onclick="switchFBTab(this,'fb-logs')">Nhật ký</div>
+      </div>
+
+      <div id="fb-pages">
+        <div class="page-card">
+          <div class="page-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">TE</div>
+          <div class="info">
+            <h4>TechStore Official</h4>
+            <div class="meta"><span>12,458 followers</span> · <span style="color:var(--success)">● Active</span></div>
+          </div>
+        </div>
+        <div class="page-card">
+          <div class="page-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)">SA</div>
+          <div class="info">
+            <h4>SalePro Vietnam</h4>
+            <div class="meta"><span>8,234 followers</span> · <span style="color:var(--success)">● Active</span></div>
+          </div>
+        </div>
+
+        <div class="section-card" style="margin-top:12px">
+          <div class="section-head"><h2>Thống kê 7 ngày</h2></div>
+          <div class="fb-stats">
+            <div class="fb-stat"><div class="val">847</div><div class="lbl">Tin nhắn</div></div>
+            <div class="fb-stat"><div class="val" style="color:var(--success)">92%</div><div class="lbl">Phản hồi</div></div>
+            <div class="fb-stat"><div class="val">3.2<small style="font-size:11px;color:var(--muted)">p</small></div><div class="lbl">Phản hồi TB</div></div>
+            <div class="fb-stat"><div class="val" style="color:#1877f2">156</div><div class="lbl">Hội thoại mới</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fb-bot" style="display:none">
+        <div class="toggle-row"><div class="toggle-info"><h4>Tự động trả lời AI</h4><p>Bot phản hồi tin nhắn đầu tiên</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div class="toggle-info"><h4>Phân loại tự động</h4><p>AI phân loại yêu cầu</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div class="toggle-info"><h4>Gợi ý cho nhân viên</h4><p>Hiển thị gợi ý AI trong chat</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div class="toggle-info"><h4>Chuyển tiếp khi AI không chắc</h4><p>Chuyển sang nhân viên xử lý</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div class="toggle-info"><h4>Tin nhắn chào mừng</h4><p>Gửi chào khi khách nhắn lần đầu</p></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div class="toggle-info"><h4>Bot ngoài giờ</h4><p>AI trả lời khi nhân viên offline</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+
+      <div id="fb-webhook" style="display:none">
+        <div style="padding:16px">
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px;font-weight:500;color:var(--muted);display:block;margin-bottom:4px">Webhook URL</label>
+            <input type="url" value="https://cskh-api.yourdomain.com/webhook/facebook" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:monospace;background:var(--surface);color:var(--fg);outline:none">
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px;font-weight:500;color:var(--muted);display:block;margin-bottom:4px">Verify Token</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <code style="flex:1;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">cskh_verify_2026_xK9mP</code>
+              <button class="btn-sm" onclick="navigator.clipboard.writeText('cskh_verify_2026_xK9mP')">Copy</button>
+            </div>
+          </div>
+          <div style="padding:12px;background:rgba(22,163,74,.04);border:1px solid rgba(22,163,74,.15);border-radius:8px;display:flex;align-items:center;gap:10px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><div style="font-size:13px;font-weight:500;color:var(--success)">Webhook hoạt động</div><div style="font-size:11px;color:var(--muted)">200 OK · 128ms</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fb-logs" style="display:none">
+        <div style="padding:12px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px">
+          <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted);min-width:100px">09:32:18</span><span style="font-weight:600;color:var(--success);min-width:36px">POST</span><span style="color:var(--success)">200</span><span style="color:var(--muted)">message_received</span></div>
+          <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted);min-width:100px">09:32:15</span><span style="font-weight:600;color:var(--success);min-width:36px">POST</span><span style="color:var(--success)">200</span><span style="color:var(--muted)">message_delivered</span></div>
+          <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted);min-width:100px">09:31:42</span><span style="font-weight:600;color:var(--success);min-width:36px">GET</span><span style="color:var(--success)">200</span><span style="color:var(--muted)">verification</span></div>
+          <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted);min-width:100px">09:30:11</span><span style="font-weight:600;color:var(--success);min-width:36px">POST</span><span style="color:var(--success)">200</span><span style="color:var(--muted)">messaging_postback</span></div>
+          <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted);min-width:100px">09:27:33</span><span style="font-weight:600;color:var(--success);min-width:36px">POST</span><span style="color:var(--danger)">500</span><span style="color:var(--muted)">message_received (retry)</span></div>
+          <div style="display:flex;gap:8px;padding:6px 0"><span style="color:var(--muted);min-width:100px">09:25:00</span><span style="font-weight:600;color:var(--success);min-width:36px">GET</span><span style="color:var(--success)">200</span><span style="color:var(--muted)">health_check</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: MORE ===== -->
+    <div class="screen" id="screen-more">
+      <div class="more-header"><h1>Thêm</h1></div>
+      <div class="more-grid">
+        <a href="#" class="more-card" onclick="showSubScreen('customer');return false">
+          <div class="icon" style="background:rgba(26,115,232,.08);color:var(--accent)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <h3>Khách hàng</h3>
+          <p>Hồ sơ, đơn hàng, ghi chú</p>
+        </a>
+        <a href="#" class="more-card" onclick="showSubScreen('knowledge');return false">
+          <div class="icon" style="background:rgba(22,163,74,.08);color:var(--success)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          </div>
+          <h3>Cơ sở tri thức</h3>
+          <p>FAQ, chính sách, mẫu phản hồi</p>
+        </a>
+        <a href="#" class="more-card" onclick="showSubScreen('reports');return false">
+          <div class="icon" style="background:rgba(245,158,11,.08);color:var(--warning)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <h3>Báo cáo</h3>
+          <p>Hiệu suất, KPIs, xu hướng</p>
+        </a>
+        <a href="#" class="more-card" onclick="showSubScreen('aisettings');return false">
+          <div class="icon" style="background:rgba(139,92,246,.08);color:#8b5cf6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          </div>
+          <h3>Cài đặt AI</h3>
+          <p>Bot, quy tắc, kênh kết nối</p>
+        </a>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head"><h2>快捷操作</h2></div>
+        <div style="padding:4px 0">
+          <div class="toggle-row" style="cursor:pointer" onclick="switchTab(2)">
+            <div class="toggle-info"><h4>Bắt đầu chat mới</h4><p>Messenger, Zalo, Web Chat</p></div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="toggle-row" style="cursor:pointer" onclick="showSubScreen('facebook')">
+            <div class="toggle-info"><h4>Quản lý Fanpage</h4><p>2 Fanpage đang kết nối</p></div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SUB-SCREEN: CUSTOMER ===== -->
+    <div class="screen" id="sub-customer">
+      <div class="screen-topbar">
+        <button class="back" onclick="hideSubScreen()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="title">Khách hàng</span>
+      </div>
+      <div class="cust-header">
+        <div class="cust-avatar">LM</div>
+        <div class="cust-info">
+          <h2>Lê Thị Mai</h2>
+          <div class="meta">lethimai@email.com · 0912 345 678</div>
+          <div class="cust-tags">
+            <span class="tag vip">VIP</span>
+            <span class="tag">Thường xuyên</span>
+            <span class="tag">Hài lòng</span>
+          </div>
+        </div>
+      </div>
+      <div class="cust-stats">
+        <div class="cust-stat"><div class="val">12</div><div class="lbl">Đơn hàng</div></div>
+        <div class="cust-stat"><div class="val">18.5tr</div><div class="lbl">Tổng chi tiêu</div></div>
+        <div class="cust-stat"><div class="val">4.8</div><div class="lbl">Đánh giá TB</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-head"><h2>Đơn hàng gần đây</h2></div>
+        <div class="order-item">
+          <div class="order-info"><h4>#3821</h4><div class="meta">iPhone 15 Pro Max 256GB · 09/07</div></div>
+          <div class="order-price">32.990.000đ</div>
+          <span class="order-status shipping">Đang giao</span>
+        </div>
+        <div class="order-item">
+          <div class="order-info"><h4>#3790</h4><div class="meta">AirPods Pro 2 · 02/07</div></div>
+          <div class="order-price">5.990.000đ</div>
+          <span class="order-status delivered">Đã giao</span>
+        </div>
+        <div class="order-item">
+          <div class="order-info"><h4>#3755</h4><div class="meta">MacBook Air M3 15" · 25/06</div></div>
+          <div class="order-price">37.990.000đ</div>
+          <span class="order-status delivered">Đã giao</span>
+        </div>
+        <div class="order-item">
+          <div class="order-info"><h4>#3712</h4><div class="meta">iPad Air 5 64GB · 18/06</div></div>
+          <div class="order-price">15.990.000đ</div>
+          <span class="order-status delivered">Đã giao</span>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-head"><h2>Ghi chú nội bộ</h2></div>
+        <div class="activity-item"><div class="activity-dot b"></div><div><div class="activity-text">Khách VIP, thường mua Apple. Ưu tiên xử lý nhanh khiếu nại.</div><div class="activity-time">Nguyễn Quỳnh — 14/07/2026</div></div></div>
+        <div class="activity-item"><div class="activity-dot g"></div><div><div class="activity-text">Rất hài lòng AirPods Pro 2. Gợi ý mua phụ kiện lần sau.</div><div class="activity-time">Trần Minh B — 02/07/2026</div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== SUB-SCREEN: KNOWLEDGE BASE ===== -->
+    <div class="screen" id="sub-knowledge">
+      <div class="screen-topbar">
+        <button class="back" onclick="hideSubScreen()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="title">Cơ sở tri thức</span>
+      </div>
+      <div class="search-bar">
+        <div class="sw">
+          <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <input type="text" placeholder="Tìm bài viết, FAQ..." id="kb-search">
+        </div>
+      </div>
+      <div class="cat-scroll">
+        <button class="cat-pill active" onclick="filterKB(this)">Tất cả</button>
+        <button class="cat-pill" onclick="filterKB(this)">Vận chuyển</button>
+        <button class="cat-pill" onclick="filterKB(this)">Đổi trả</button>
+        <button class="cat-pill" onclick="filterKB(this)">Bảo hành</button>
+        <button class="cat-pill" onclick="filterKB(this)">Thanh toán</button>
+        <button class="cat-pill" onclick="filterKB(this)">FAQ</button>
+      </div>
+      <div class="article-card"><span class="cat-tag">Vận chuyển</span><h3>Chính sách giao hàng và thời gian vận chuyển</h3><p>Nội thành 1-2 ngày. Ngoại thành 3-5 ngày. VIP: 1-2 ngày. Miễn phí ship đơn &gt; 500K.</p><div class="meta"><span>342 lượt xem</span><span class="ai-used">AI dùng 89 lần</span></div></div>
+      <div class="article-card"><span class="cat-tag">Đổi trả</span><h3>Quy định đổi trả trong 30 ngày</h3><p>Đổi trả trong 30 ngày nếu còn nguyên vẹn. Miễn phí đổi trả sản phẩm lỗi.</p><div class="meta"><span>256 lượt xem</span><span class="ai-used">AI dùng 67 lần</span></div></div>
+      <div class="article-card"><span class="cat-tag">Bảo hành</span><h3>Chính sách bảo hành điện tử</h3><p>Bảo hành 12 tháng. Lỗi kỹ thuật từ NSX. Không bảo hành hư hỏng vật lý.</p><div class="meta"><span>198 lượt xem</span><span class="ai-used">AI dùng 45 lần</span></div></div>
+      <div class="article-card"><span class="cat-tag">Thanh toán</span><h3>Phương thức thanh toán</h3><p>COD, chuyển khoản, thẻ tín dụng, ví điện tử. Trả góp 0% đơn &gt; 3 triệu.</p><div class="meta"><span>178 lượt xem</span><span class="ai-used">AI dùng 38 lần</span></div></div>
+      <div class="article-card"><span class="cat-tag">FAQ</span><h3>Câu hỏi thường gặp</h3><p>25 câu hỏi: theo dõi đơn, thời gian giao, phí ship, đổi trả, hủy đơn...</p><div class="meta"><span>521 lượt xem</span><span class="ai-used">AI dùng 156 lần</span></div></div>
+      <div class="article-card"><span class="cat-tag">Khuyến mãi</span><h3>KM tháng 7/2026</h3><p>Giảm 10% đơn &gt; 2 triệu. Miễn phí ship đơn &gt; 500K. Tặng voucher 200K cho VIP.</p><div class="meta"><span>89 lượt xem</span><span class="ai-used">AI dùng 12 lần</span></div></div>
+    </div>
+
+    <!-- ===== SUB-SCREEN: REPORTS ===== -->
+    <div class="screen" id="sub-reports">
+      <div class="screen-topbar">
+        <button class="back" onclick="hideSubScreen()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="title">Báo cáo hiệu suất</span>
+      </div>
+      <div class="date-scroll">
+        <button class="date-pill" onclick="filterDate(this)">7 ngày</button>
+        <button class="date-pill active" onclick="filterDate(this)">14 ngày</button>
+        <button class="date-pill" onclick="filterDate(this)">30 ngày</button>
+        <button class="date-pill" onclick="filterDate(this)">Tháng này</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Tổng tin nhắn</div><div class="value">1,847</div><div class="change up">+12%</div></div>
+        <div class="kpi"><div class="label">Đã xử lý</div><div class="value">1,712</div><div class="change up">+15%</div></div>
+        <div class="kpi"><div class="label">Giải quyết</div><div class="value">92.7%</div><div class="change up">+3.2%</div></div>
+        <div class="kpi"><div class="label">Phản hồi TB</div><div class="value">3.8<small style="font-size:11px;color:var(--muted)">p</small></div><div class="change up">-1.2p</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-head"><h2>Thời gian phản hồi (phút)</h2></div>
+        <div class="chart-bars" style="height:120px">
+          <div class="chart-bar" style="height:60%"></div><div class="chart-bar" style="height:45%"></div><div class="chart-bar" style="height:52%"></div><div class="chart-bar" style="height:38%"></div><div class="chart-bar" style="height:42%"></div><div class="chart-bar" style="height:55%"></div><div class="chart-bar" style="height:35%"></div><div class="chart-bar" style="height:48%"></div><div class="chart-bar" style="height:40%"></div><div class="chart-bar" style="height:32%"></div><div class="chart-bar" style="height:36%"></div><div class="chart-bar" style="height:30%"></div><div class="chart-bar" style="height:28%"></div><div class="chart-bar" style="height:34%"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-head"><h2>Hiệu suất đội</h2></div>
+        <div class="perf-item"><div class="perf-rank top">1</div><div class="perf-info"><h4>Nguyễn Quỳnh</h4><div class="meta">287 tin · 2.8 phút TB</div></div><div class="perf-score"><div class="val" style="color:var(--success)">96.2%</div><div class="lbl">Hài lòng</div></div></div>
+        <div class="perf-item"><div class="perf-rank top">2</div><div class="perf-info"><h4>Trần Minh B</h4><div class="meta">245 tin · 3.2 phút TB</div></div><div class="perf-score"><div class="val" style="color:var(--success)">94.8%</div><div class="lbl">Hài lòng</div></div></div>
+        <div class="perf-item"><div class="perf-rank">3</div><div class="perf-info"><h4>Lê Văn C</h4><div class="meta">218 tin · 3.5 phút TB</div></div><div class="perf-score"><div class="val">93.1%</div><div class="lbl">Hài lòng</div></div></div>
+        <div class="perf-item"><div class="perf-rank">4</div><div class="perf-info"><h4>Phạm Thị D</h4><div class="meta">198 tin · 4.1 phút TB</div></div><div class="perf-score"><div class="val">91.5%</div><div class="lbl">Hài lòng</div></div></div>
+        <div class="perf-item"><div class="perf-rank" style="background:rgba(139,92,246,.1);color:#8b5cf6">AI</div><div class="perf-info"><h4>AI Auto</h4><div class="meta">432 tin · 0.3 phút TB</div></div><div class="perf-score"><div class="val">89.2%</div><div class="lbl">Hài lòng</div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== SUB-SCREEN: AI SETTINGS ===== -->
+    <div class="screen" id="sub-aisettings">
+      <div class="screen-topbar">
+        <button class="back" onclick="hideSubScreen()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="title">Cài đặt AI</span>
+      </div>
+      <div class="setting-card">
+        <div class="setting-head">
+          <div class="icon" style="background:rgba(139,92,246,.08);color:#8b5cf6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <h2>AI Tổng quan</h2>
+        </div>
+        <div class="setting-row"><div><div class="setting-label">AI Auto-Reply</div><div class="setting-desc">Bot tự động trả lời FAQ</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="setting-row"><div><div class="setting-label">Ngôn ngữ</div><div class="setting-desc">Tiếng Việt</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="setting-row"><div><div class="setting-label">Độ tin cậy tối thiểu</div><div class="setting-desc">0.75 — AI tự xử lý khi chắc chắn</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="setting-row"><div><div class="setting-label">Chế độ AI</div><div class="setting-desc">Gợi ý cho nhân viên</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-head">
+          <div class="icon" style="background:rgba(26,115,232,.08);color:var(--accent)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h2>Quy tắc phân loại</h2>
+        </div>
+        <div class="rule-card"><div class="rule-top"><span class="rule-name">Vận chuyển & Giao hàng</span><span class="rule-status active">Active</span></div><div class="rule-desc">Tin nhắn: "đơn hàng", "giao hàng", "vận chuyển", "tracking"</div></div>
+        <div class="rule-card"><div class="rule-top"><span class="rule-name">Đổi trả & Hoàn tiền</span><span class="rule-status active">Active</span></div><div class="rule-desc">Tin nhắn: "đổi trả", "hoàn tiền", "lỗi", "hỏng"</div></div>
+        <div class="rule-card"><div class="rule-top"><span class="rule-name">Khiếu nại</span><span class="rule-status active">Active</span></div><div class="rule-desc">Phát hiện cảm xúc tiêu cực — chuyển nhân viên</div></div>
+        <div class="rule-card"><div class="rule-top"><span class="rule-name">VIP Priority</span><span class="rule-status active">Active</span></div><div class="rule-desc">Đơn &gt; 10 triệu hoặc 10+ đơn → ưu tiên</div></div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-head">
+          <div class="icon" style="background:rgba(22,163,74,.08);color:var(--success)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div>
+          <h2>Kênh kết nối</h2>
+        </div>
+        <div class="ch-card"><div class="ch-icon" style="background:rgba(24,119,242,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></div><div class="ch-info"><div class="ch-name">Facebook Messenger</div><div class="ch-status">Đã kết nối</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="ch-card"><div class="ch-icon" style="background:rgba(0,110,231,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#006ee7"><rect width="24" height="24" rx="4"/><text x="12" y="17" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold" font-family="sans-serif">Z</text></svg></div><div class="ch-info"><div class="ch-name">Zalo OA</div><div class="ch-status">Đã kết nối</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="ch-card"><div class="ch-icon" style="background:rgba(26,115,232,.08)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><div class="ch-info"><div class="ch-name">Web Chat</div><div class="ch-status">Đã kết nối</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" onclick="switchTab(0)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="switchTab(1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Hội thoại</span>
+      <span class="nav-badge">5</span>
+    </div>
+    <div class="nav-item" onclick="switchTab(2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+      <span>Chat</span>
+    </div>
+    <div class="nav-item" onclick="switchTab(3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      <span>Facebook</span>
+    </div>
+    <div class="nav-item" onclick="switchTab(4)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>Thêm</span>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+var screens = ['screen-dashboard','screen-conversations','screen-chat','screen-facebook','screen-more'];
+var navItems = document.querySelectorAll('.nav-item');
+var content = document.getElementById('content');
+var subOpen = false;
+
+function switchTab(i) {
+  hideSubScreen();
+  screens.forEach(function(s,idx){ document.getElementById(s).classList.toggle('active', idx===i); });
+  navItems.forEach(function(n,idx){ n.classList.toggle('active', idx===i); });
+  content.scrollTop = 0;
+}
+
+function showSubScreen(name) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('sub-'+name).classList.add('active');
+  document.getElementById('main-header').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.querySelector('.status-bar').style.display = 'none';
+  subOpen = true;
+  content.scrollTop = 0;
+}
+
+function hideSubScreen() {
+  if (!subOpen) return;
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  var idx = screens.indexOf(document.querySelector('.nav-item.active').dataset ? 'screen-dashboard' : '');
+  if (idx < 0) idx = 0;
+  document.getElementById(screens[idx]).classList.add('active');
+  document.getElementById('main-header').style.display = '';
+  document.getElementById('bottom-nav').style.display = '';
+  document.querySelector('.status-bar').style.display = '';
+  subOpen = false;
+  content.scrollTop = 0;
+}
+
+// Conversation filter
+function filterConv(btn, ch) {
+  document.querySelectorAll('.filter-pill').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('#conv-list .conv-item').forEach(function(item) {
+    item.style.display = (ch === 'all' || item.dataset.ch === ch) ? '' : 'none';
+  });
+}
+
+// Conversation search
+document.getElementById('conv-search-input').addEventListener('input', function(e) {
+  var q = e.target.value.toLowerCase();
+  document.querySelectorAll('#conv-list .conv-item').forEach(function(item) {
+    item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+// Facebook tabs
+function switchFBTab(btn, id) {
+  document.querySelectorAll('.fb-tab').forEach(function(t){ t.classList.remove('active'); });
+  btn.classList.add('active');
+  ['fb-pages','fb-bot','fb-webhook','fb-logs'].forEach(function(t) {
+    var el = document.getElementById(t);
+    if (el) el.style.display = t === id ? '' : 'none';
+  });
+}
+
+// KB filter
+function filterKB(btn) {
+  document.querySelectorAll('.cat-pill').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+// Date filter
+function filterDate(btn) {
+  document.querySelectorAll('.date-pill').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+// Chat functions
+function toggleAIPanel() {
+  document.getElementById('ai-suggestions').classList.toggle('show');
+}
+
+function useAISug(el) {
+  var text = el.textContent.replace(/Phân loại tự động|Phản hồi nhanh|Knowledge Base/g,'').trim();
+  document.getElementById('chat-input').value = text;
+  document.getElementById('ai-suggestions').classList.remove('show');
+}
+
+function insertQR(btn) {
+  document.getElementById('chat-input').value = btn.textContent;
+}
+
+function sendMsg() {
+  var input = document.getElementById('chat-input');
+  var text = input.value.trim();
+  if (!text) return;
+  var msgs = document.getElementById('chat-messages');
+  var now = new Date();
+  var time = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+  var group = document.createElement('div');
+  group.className = 'msg-group';
+  group.innerHTML = '<span class="msg-label">Nguyễn Quỳnh — ' + time + '</span><div class="msg agent">' + text + '</div>';
+  msgs.appendChild(group);
+  msgs.scrollTop = msgs.scrollHeight;
+  input.value = '';
+  input.style.height = 'auto';
+}
+
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+document.getElementById('chat-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+
+// Update clock
+function updateClock() {
+  var now = new Date();
+  var h = now.getHours(), m = now.getMinutes();
+  document.getElementById('status-time').textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Handle back button (Android)
+window.addEventListener('popstate', function() {
+  if (subOpen) hideSubScreen();
+});
+</script>
+
+</body>
+</html>

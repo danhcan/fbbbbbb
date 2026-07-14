@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "customer.html",
+  "entry": "customer.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-13T22:57:33.175Z",
+  "updatedAt": "2026-07-13T22:57:33.175Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

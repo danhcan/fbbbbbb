@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hội thoại — CSKH AI</title>
+<style>
+  :root {
+    --bg: #f8f9fb; --surface: #ffffff; --fg: #111318; --muted: #5f6577;
+    --border: #e2e5ec; --accent: #1a73e8; --accent-hover: #1557b0;
+    --success: #17a34a; --warning: #f59e0b; --danger: #dc2626;
+    --radius: 12px; --shadow-sm: 0 1px 3px rgba(0,0,0,.06); --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
+  .topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 16px; padding: 0 40px; height: 64px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .topbar-logo { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+  .topbar-logo svg { width: 28px; height: 28px; }
+  .topbar-nav { display: flex; gap: 4px; margin-left: 40px; }
+  .topbar-nav a { padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .15s; }
+  .topbar-nav a:hover { color: var(--fg); background: var(--bg); }
+  .topbar-nav a.active { color: var(--accent); background: rgba(26,115,232,.08); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .topbar-right .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+
+  .layout { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 240px; border-right: 1px solid var(--border); background: var(--surface); padding: 24px 16px; flex-shrink: 0; }
+  .sidebar h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; padding: 0 12px; }
+  .sidebar a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .15s; margin-bottom: 2px; }
+  .sidebar a:hover { color: var(--fg); background: var(--bg); }
+  .sidebar a.active { color: var(--accent); background: rgba(26,115,232,.08); }
+  .sidebar a svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar .badge { margin-left: auto; background: var(--danger); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .page-header { padding: 24px 32px 0; }
+  .page-header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px; }
+
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; gap: 12px; padding: 0 32px 16px; }
+  .search-box { flex: 1; position: relative; }
+  .search-box input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--surface); color: var(--fg); outline: none; transition: border-color .15s; }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 16px; height: 16px; }
+  .filter-btn { padding: 9px 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted); background: var(--surface); cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .filter-btn:hover { border-color: var(--fg); color: var(--fg); }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(26,115,232,.04); }
+
+  /* Conversation list */
+  .conv-list { flex: 1; overflow-y: auto; }
+  .conv-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 32px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s; text-decoration: none; color: inherit; }
+  .conv-item:hover { background: rgba(26,115,232,.03); }
+  .conv-item.active { background: rgba(26,115,232,.06); border-left: 3px solid var(--accent); }
+  .conv-avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .conv-avatar.a1 { background: #6366f1; }
+  .conv-avatar.a2 { background: #17a34a; }
+  .conv-avatar.a3 { background: #f59e0b; }
+  .conv-avatar.a4 { background: #dc2626; }
+  .conv-avatar.a5 { background: #1a73e8; }
+  .conv-avatar.a6 { background: #8b5cf6; }
+  .conv-body { flex: 1; min-width: 0; }
+  .conv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .conv-name { font-weight: 600; font-size: 14px; }
+  .conv-channel { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 5px; }
+  .conv-channel.fb { background: rgba(24,119,242,.08); color: #1877f2; }
+  .conv-channel.zalo { background: rgba(0,110,231,.08); color: #006ee7; }
+  .conv-channel.web { background: rgba(26,115,232,.08); color: var(--accent); }
+  .conv-channel.ai { background: rgba(139,92,246,.08); color: #8b5cf6; }
+  .conv-msg { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .conv-time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .conv-status { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 5px; }
+  .conv-status.open { background: rgba(23,163,74,.08); color: var(--success); }
+  .conv-status.pending { background: rgba(245,158,11,.08); color: var(--warning); }
+  .conv-status.closed { background: rgba(95,101,119,.08); color: var(--muted); }
+  .conv-ai-tag { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 5px; background: rgba(139,92,246,.08); color: #8b5cf6; }
+  .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 6px; }
+
+  /* Right panel */
+  .right-panel { width: 380px; border-left: 1px solid var(--border); background: var(--surface); padding: 24px; flex-shrink: 0; overflow-y: auto; }
+  .right-panel h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--muted); }
+  .detail-value { font-weight: 500; }
+  .tag-list { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .tag { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 6px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+  .action-btn { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 14px; font-weight: 500; color: var(--fg); cursor: pointer; margin-top: 12px; transition: all .15s; }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .action-btn.primary:hover { background: var(--accent-hover); }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#1a73e8"/><path d="M8 10h12v1.5H8zm0 3.25h12v1.5H8zm0 3.25h8v1.5H8z" fill="#fff"/></svg>
+    CSKH AI
+  </div>
+  <div class="topbar-nav">
+    <a href="index.html">Tổng quan</a>
+    <a href="conversations.html" class="active">Cuộc trò chuyện</a>
+    <a href="customer.html">Khách hàng</a>
+    <a href="knowledge-base.html">Cơ sở tri thức</a>
+    <a href="reports.html">Báo cáo</a>
+    <a href="facebook.html">Facebook</a>
+    <a href="ai-settings.html">AI Cài đặt</a>
+  </div>
+  <div class="topbar-right"><div class="avatar">NQ</div></div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Hộp thư</h4>
+    <a href="conversations.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Tất cả
+      <span class="badge">12</span>
+    </a>
+    <a href="conversations.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Chờ xử lý
+      <span class="badge">5</span>
+    </a>
+    <a href="conversations.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      Đã giải quyết
+    </a>
+    <a href="conversations.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      AI xử lý
+    </a>
+    <a href="facebook.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      Facebook
+    </a>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <h1>Hội thoại</h1>
+    </div>
+    <div class="toolbar" data-od-id="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Tìm theo tên, nội dung, ticket..." id="search-input">
+      </div>
+      <button class="filter-btn active" data-filter="all">Tất cả</button>
+      <button class="filter-btn" data-filter="messenger">Messenger</button>
+      <button class="filter-btn" data-filter="zalo">Zalo</button>
+      <button class="filter-btn" data-filter="web">Web Chat</button>
+      <button class="filter-btn" data-filter="ai">AI Auto</button>
+    </div>
+
+    <div class="conv-list" data-od-id="conversation-list">
+      <a href="chat.html" class="conv-item active">
+        <div class="conv-avatar a1">LM</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">Lê Thị Mai</span>
+            <span class="conv-channel fb">Messenger</span>
+            <span class="conv-ai-tag">AI gợi ý</span>
+          </div>
+          <div class="conv-msg">Tôi muốn hỏi về đơn hàng #3821, tại sao chưa nhận được hàng?</div>
+          <div class="conv-meta">
+            <span class="conv-time">09:28</span>
+            <span class="conv-status open">Đang mở</span>
+          </div>
+        </div>
+        <div class="unread-dot"></div>
+      </a>
+
+      <a href="chat.html" class="conv-item">
+        <div class="conv-avatar a2">DH</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">Phạm Đức Hùng</span>
+            <span class="conv-channel zalo">Zalo</span>
+          </div>
+          <div class="conv-msg">Cảm ơn bạn đã hỗ trợ! Tôi rất hài lòng.</div>
+          <div class="conv-meta">
+            <span class="conv-time">09:15</span>
+            <span class="conv-status closed">Đã đóng</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="chat.html" class="conv-item">
+        <div class="conv-avatar a3">MT</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">Hoàng Minh Tuấn</span>
+            <span class="conv-channel web">Web Chat</span>
+          </div>
+          <div class="conv-msg">Sản phẩm có bảo hành không? Tôi muốn biết chính sách...</div>
+          <div class="conv-meta">
+            <span class="conv-time">09:02</span>
+            <span class="conv-status pending">Chờ xử lý</span>
+          </div>
+        </div>
+        <div class="unread-dot"></div>
+      </a>
+
+      <a href="chat.html" class="conv-item">
+        <div class="conv-avatar a4">TH</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">Nguyễn Thanh Hà</span>
+            <span class="conv-channel fb">Messenger</span>
+          </div>
+          <div class="conv-msg">Tôi muốn đổi trả sản phẩm, đơn hàng #3790 bị lỗi...</div>
+          <div class="conv-meta">
+            <span class="conv-time">08:47</span>
+            <span class="conv-status open">Đang mở</span>
+          </div>
+        </div>
+        <div class="unread-dot"></div>
+      </a>
+
+      <a href="chat.html" class="conv-item">
+        <div class="conv-avatar a5">VT</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">Vũ Thị Lan</span>
+            <span class="conv-channel ai">AI Auto</span>
+          </div>
+          <div class="conv-msg">Bot: Cảm ơn bạn! Đơn hàng #3815 đang được xử lý...</div>
+          <div class="conv-meta">
+            <span class="conv-time">08:30</span>
+            <span class="conv-status open">Đang mở</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="chat.html" class="conv-item">
+        <div class="conv-avatar a6">TN</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">Trần Văn Nam</span>
+            <span class="conv-channel fb">Messenger</span>
+            <span class="conv-ai-tag">VIP</span>
+          </div>
+          <div class="conv-msg">Tôi cần hỗ trợ gấp về vấn đề thanh toán...</div>
+          <div class="conv-meta">
+            <span class="conv-time">08:12</span>
+            <span class="conv-status pending">Chờ xử lý</span>
+          </div>
+        </div>
+        <div class="unread-dot"></div>
+      </a>
+
+      <a href="chat.html" class="conv-item">
+        <div class="conv-avatar a1">DH</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">Đỗ Thị Hương</span>
+            <span class="conv-channel zalo">Zalo</span>
+          </div>
+          <div class="conv-msg">Phiền bạn gửi lại hóa đơn cho đơn hàng #3780...</div>
+          <div class="conv-meta">
+            <span class="conv-time">07:55</span>
+            <span class="conv-status closed">Đã đóng</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <aside class="right-panel" data-od-id="right-panel">
+    <h3>Chi tiết hội thoại</h3>
+    <div class="detail-row">
+      <span class="detail-label">Khách hàng</span>
+      <span class="detail-value">Lê Thị Mai</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Kênh</span>
+      <span class="detail-value"><span class="conv-channel fb">Messenger</span></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Ticket</span>
+      <span class="detail-value">#4821</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Trạng thái</span>
+      <span class="detail-value"><span class="conv-status open">Đang mở</span></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Phân loại AI</span>
+      <span class="detail-value" style="color:#8b5cf6">Yêu cầu vận chuyển</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Ưu tiên</span>
+      <span class="detail-value" style="color:var(--warning)">Trung bình</span>
+    </div>
+    <div class="tag-list">
+      <span class="tag">Đơn hàng</span>
+      <span class="tag">Vận chuyển</span>
+      <span class="tag">VIP</span>
+    </div>
+    <button class="action-btn primary" onclick="window.location.href='chat.html'">Mở trò chuyện</button>
+    <button class="action-btn">Chuyển hội thoại</button>
+    <button class="action-btn">Gắn nhãn</button>
+  </aside>
+</div>
+
+<script>
+  // Filter logic
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Search logic
+  document.getElementById('search-input').addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.conv-item').forEach(item => {
+      const text = item.textContent.toLowerCase();
+      item.style.display = text.includes(q) ? '' : 'none';
+    });
+  });
+
+  // Load real conversations from API
+  async function loadConversations(filter) {
+    let params = 'limit=20&sort=created_at&order=desc';
+    if (filter && filter !== 'all') {
+      if (filter === 'messenger') params += '&channel=messenger';
+      else if (filter === 'zalo') params += '&channel=zalo';
+      else if (filter === 'web') params += '&channel=web';
+      else if (filter === 'ai') params += '&channel=ai';
+    }
+    const data = await api.getConversations(params);
+    if (data && data.length > 0) {
+      const list = document.querySelector('.conv-list');
+      list.innerHTML = data.map(c => {
+        const initials = (c.customer_name || 'KH').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const channelClass = c.channel === 'messenger' ? 'fb' : c.channel === 'zalo' ? 'zalo' : c.channel === 'ai' ? 'ai' : 'web';
+        const channelLabel = c.channel === 'messenger' ? 'Messenger' : c.channel === 'zalo' ? 'Zalo' : c.channel === 'ai' ? 'AI Auto' : 'Web Chat';
+        const time = c.created_at ? new Date(c.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+        const statusClass = c.status || 'open';
+        const statusLabel = c.status === 'open' ? 'Đang mở' : c.status === 'pending' ? 'Chờ xử lý' : 'Đã đóng';
+        return `
+        <a href="chat.html?id=${c.id}" class="conv-item${c.id === data[0].id ? ' active' : ''}">
+          <div class="conv-avatar a${Math.floor(Math.random() * 6) + 1}">${initials}</div>
+          <div class="conv-body">
+            <div class="conv-top">
+              <span class="conv-name">${escHtml(c.customer_name || 'Khách hàng')}</span>
+              <span class="conv-channel ${channelClass}">${channelLabel}</span>
+              ${c.ai_classified ? '<span class="conv-ai-tag">AI gợi ý</span>' : ''}
+            </div>
+            <div class="conv-msg">${escHtml(c.last_message || '')}</div>
+            <div class="conv-meta">
+              <span class="conv-time">${time}</span>
+              <span class="conv-status ${statusClass}">${statusLabel}</span>
+            </div>
+          </div>
+          ${c.unread ? '<div class="unread-dot"></div>' : ''}
+        </a>`;
+      }).join('');
+
+      // Update right panel with first conversation
+      updateRightPanel(data[0]);
+    }
+  }
+
+  function updateRightPanel(c) {
+    if (!c) return;
+    const panel = document.querySelector('.right-panel');
+    panel.querySelector('.detail-row:nth-child(1) .detail-value').textContent = c.customer_name || 'Khách hàng';
+    panel.querySelector('.detail-row:nth-child(2) .detail-value').innerHTML = `<span class="conv-channel ${c.channel === 'messenger' ? 'fb' : 'zalo'}">${c.channel === 'messenger' ? 'Messenger' : 'Zalo'}</span>`;
+    panel.querySelector('.detail-row:nth-child(3) .detail-value').textContent = '#' + (c.id || '0000');
+    const statusLabel = c.status === 'open' ? 'Đang mở' : c.status === 'pending' ? 'Chờ xử lý' : 'Đã đóng';
+    panel.querySelector('.detail-row:nth-child(4) .detail-value').innerHTML = `<span class="conv-status ${c.status}">${statusLabel}</span>`;
+  }
+
+  function escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Filter buttons - load filtered data
+  let currentFilter = 'all';
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      currentFilter = this.dataset.filter;
+      loadConversations(currentFilter);
+    });
+  });
+
+  // Load conversations on page ready
+  document.addEventListener('DOMContentLoaded', () => loadConversations('all'));
+
+  // Refresh every 30s
+  setInterval(() => loadConversations(currentFilter), 30000);
+</script>
+
+<script src="api.js"></script>
+
+</body>
+</html>

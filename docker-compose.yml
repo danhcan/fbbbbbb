@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: cskh_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-cskh_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cskh_password}
+      POSTGRES_DB: ${DB_NAME:-cskh_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cskh_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cskh_network
+
+  # Backend (Express.js)
+  backend:
+    build:
+      context: ./cskh-backend
+      dockerfile: Dockerfile
+    container_name: cskh_backend
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 5000
+      DATABASE_URL: postgresql://${DB_USER:-cskh_user}:${DB_PASSWORD:-cskh_password}@db:5432/${DB_NAME:-cskh_db}
+      FB_VERIFY_TOKEN: ${FB_VERIFY_TOKEN:-verify_token_here}
+      FB_APP_ID: ${FB_APP_ID:-app_id_here}
+      FB_PAGE_ACCESS_TOKEN: ${FB_PAGE_ACCESS_TOKEN:-page_token_here}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./cskh-backend:/app
+      - /app/node_modules
+    networks:
+      - cskh_network
+    restart: unless-stopped
+
+  # Frontend (Express.js + Static files)
+  frontend:
+    build:
+      context: ./cskh-frontend
+      dockerfile: Dockerfile
+    container_name: cskh_frontend
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      BACKEND_URL: ${BACKEND_URL:-http://backend:5000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./cskh-frontend:/app
+      - /app/node_modules
+    networks:
+      - cskh_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  cskh_network:
+    driver: bridge

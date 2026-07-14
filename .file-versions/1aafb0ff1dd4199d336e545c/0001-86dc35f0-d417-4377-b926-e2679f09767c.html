@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trò chuyện — CSKH AI</title>
+<style>
+  :root {
+    --bg: #f8f9fb; --surface: #ffffff; --fg: #111318; --muted: #5f6577;
+    --border: #e2e5ec; --accent: #1a73e8; --accent-hover: #1557b0;
+    --success: #17a34a; --warning: #f59e0b; --danger: #dc2626;
+    --radius: 12px; --shadow-sm: 0 1px 3px rgba(0,0,0,.06); --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+    --msg-ai: #f0f4ff; --msg-customer: #f1f5f1; --msg-agent: #e8f0fe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; height: 100vh; display: flex; flex-direction: column; }
+
+  .topbar { display: flex; align-items: center; gap: 16px; padding: 0 24px; height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .topbar-logo { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .topbar-logo svg { width: 24px; height: 24px; }
+  .topbar-back { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 16px; padding: 6px 12px; border-radius: 8px; transition: all .15s; }
+  .topbar-back:hover { background: var(--bg); color: var(--fg); }
+  .topbar-back svg { width: 16px; height: 16px; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .topbar-right .btn-icon { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--muted); transition: all .15s; }
+  .topbar-right .btn-icon:hover { border-color: var(--fg); color: var(--fg); }
+
+  .chat-layout { display: flex; flex: 1; min-height: 0; }
+
+  /* Chat main */
+  .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .chat-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--surface); }
+  .chat-header .avatar { width: 40px; height: 40px; border-radius: 50%; background: #6366f1; color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+  .chat-header .info h3 { font-size: 15px; font-weight: 600; }
+  .chat-header .info .meta { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .chat-header .info .online { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+  .chat-header .channel-tag { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 6px; background: rgba(24,119,242,.08); color: #1877f2; margin-left: auto; }
+
+  /* Messages */
+  .messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .msg-group { display: flex; flex-direction: column; gap: 4px; }
+  .msg-label { font-size: 12px; font-weight: 500; color: var(--muted); padding: 0 12px; margin-bottom: 2px; }
+  .msg { max-width: 70%; padding: 10px 16px; border-radius: 16px; font-size: 14px; line-height: 1.5; position: relative; }
+  .msg.customer { align-self: flex-start; background: var(--msg-customer); border-bottom-left-radius: 4px; }
+  .msg.agent { align-self: flex-end; background: var(--msg-agent); border-bottom-right-radius: 4px; }
+  .msg.ai { align-self: flex-end; background: var(--msg-ai); border-bottom-right-radius: 4px; border: 1px dashed rgba(139,92,246,.3); }
+  .msg .time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .msg .ai-badge { font-size: 10px; font-weight: 600; color: #8b5cf6; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .msg.system { align-self: center; background: none; color: var(--muted); font-size: 13px; padding: 8px 16px; }
+  .msg.system .icon { margin-right: 6px; }
+
+  /* AI Suggestions */
+  .ai-panel { width: 300px; border-left: 1px solid var(--border); background: var(--surface); padding: 20px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+  .ai-panel h3 { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .ai-panel h3 .spark { color: #8b5cf6; }
+  .ai-section { background: var(--bg); border-radius: 10px; padding: 14px; }
+  .ai-section h4 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
+  .ai-suggestion { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; line-height: 1.5; margin-bottom: 8px; cursor: pointer; transition: all .15s; background: var(--surface); }
+  .ai-suggestion:hover { border-color: #8b5cf6; background: rgba(139,92,246,.04); }
+  .ai-suggestion .label { font-size: 11px; font-weight: 500; color: #8b5cf6; margin-bottom: 4px; }
+  .ai-suggestion:last-child { margin-bottom: 0; }
+  .sentiment { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .sentiment .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+  .sentiment .bar-fill { height: 100%; border-radius: 3px; }
+  .sentiment .bar-fill.positive { background: var(--success); }
+  .sentiment .bar-fill.neutral { background: var(--warning); }
+  .customer-info { font-size: 13px; }
+  .customer-info .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .customer-info .row:last-child { border-bottom: none; }
+  .customer-info .label { color: var(--muted); }
+
+  /* Input */
+  .chat-input { padding: 16px 24px; border-top: 1px solid var(--border); background: var(--surface); display: flex; align-items: flex-end; gap: 12px; }
+  .input-wrap { flex: 1; position: relative; }
+  .input-wrap textarea { width: 100%; min-height: 44px; max-height: 120px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; font-family: inherit; resize: none; outline: none; transition: border-color .15s; line-height: 1.5; }
+  .input-wrap textarea:focus { border-color: var(--accent); }
+  .input-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .input-actions .btn-sm { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all .15s; }
+  .input-actions .btn-sm:hover { border-color: var(--fg); color: var(--fg); }
+  .input-actions .btn-sm.ai { border-color: rgba(139,92,246,.3); color: #8b5cf6; }
+  .send-btn { width: 44px; height: 44px; border-radius: 12px; border: none; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: background .15s; }
+  .send-btn:hover { background: var(--accent-hover); }
+  .send-btn svg { width: 20px; height: 20px; }
+
+  /* Quick reply templates */
+  .quick-replies { display: flex; gap: 8px; padding: 0 24px 12px; flex-wrap: wrap; }
+  .quick-reply { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; color: var(--muted); cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .quick-reply:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#1a73e8"/><path d="M8 10h12v1.5H8zm0 3.25h12v1.5H8zm0 3.25h8v1.5H8z" fill="#fff"/></svg>
+    CSKH AI
+  </div>
+  <a href="conversations.html" class="topbar-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Hội thoại
+  </a>
+  <div class="topbar-right">
+    <button class="btn-icon" title="Gọi video">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    </button>
+    <button class="btn-icon" title="Ghim">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 2h6l-1 7h3l-5 5-5-5h3z"/></svg>
+    </button>
+    <button class="btn-icon" title="Thêm">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="chat-layout">
+  <div class="chat-main">
+    <div class="chat-header" data-od-id="chat-header">
+      <div class="avatar">LM</div>
+      <div class="info">
+        <h3>Lê Thị Mai</h3>
+        <div class="meta">
+          <span class="online"></span>
+          Đang hoạt động — Đơn hàng #3821
+        </div>
+      </div>
+      <span class="channel-tag">Facebook Messenger</span>
+    </div>
+
+    <div class="messages" data-od-id="messages">
+      <div class="msg system"><span class="icon">🤖</span> AI đã phân loại: <strong>Yêu cầu vận chuyển</strong> — Ưu tiên: Trung bình</div>
+
+      <div class="msg-group">
+        <span class="msg-label">Lê Thị Mai — 09:24</span>
+        <div class="msg customer">Chào bạn, tôi muốn hỏi về đơn hàng #3821 của tôi. Đã 5 ngày rồi mà chưa nhận được hàng.</div>
+      </div>
+
+      <div class="msg-group">
+        <span class="msg-label">AI Auto — 09:24</span>
+        <div class="msg ai">
+          <div class="ai-badge">AI Assistant</div>
+          Chào chị Mai, em đã kiểm tra đơn hàng #3821. Đơn hàng đang trên đường vận chuyển và dự kiến giao trong 1-2 ngày tới. Chị có thể theo dõi qua mã vận đơn: VNP-3821-TK.
+        </div>
+      </div>
+
+      <div class="msg-group">
+        <span class="msg-label">Lê Thị Mai — 09:26</span>
+        <div class="msg customer">Nhưng tôi cần gấp lắm, có cách nào giao nhanh hơn không?</div>
+      </div>
+
+      <div class="msg-group">
+        <span class="msg-label">Nguyễn Quỳnh — 09:28</span>
+        <div class="msg agent">
+          Chị Mai thân mến, em là Quỳnh từ bộ phận CSKH. Em đã liên hệ với đơn vị vận chuyển để ưu tiên giao đơn hàng của chị trong ngày mai. Em sẽ cập nhật lại cho chị nhé!
+        </div>
+      </div>
+
+      <div class="msg-group">
+        <span class="msg-label">Lê Thị Mai — 09:30</span>
+        <div class="msg customer">Vâng, cảm ơn bạn nhiều!</div>
+      </div>
+    </div>
+
+    <div class="quick-replies" data-od-id="quick-replies">
+      <button class="quick-reply" onclick="insertReply(this)">Cảm ơn bạn đã liên hệ!</button>
+      <button class="quick-reply" onclick="insertReply(this)">Em sẽ kiểm tra và phản hồi ngay</button>
+      <button class="quick-reply" onclick="insertReply(this)">Đơn hàng đang được xử lý</button>
+      <button class="quick-reply" onclick="insertReply(this)">Cho em xin thông tin đơn hàng</button>
+    </div>
+
+    <div class="chat-input" data-od-id="chat-input">
+      <div class="input-wrap">
+        <textarea id="msg-input" placeholder="Nhập tin nhắn..." rows="1"></textarea>
+        <div class="input-actions">
+          <button class="btn-sm">Đính kèm</button>
+          <button class="btn-sm">Emoji</button>
+          <button class="btn-sm ai" onclick="getAISuggestion()">Gợi ý AI</button>
+        </div>
+      </div>
+      <button class="send-btn" id="send-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <aside class="ai-panel" data-od-id="ai-panel">
+    <h3><span class="spark">✦</span> AI Assistant</h3>
+
+    <div class="ai-section">
+      <h4>Phân tích cảm xúc</h4>
+      <div class="sentiment">
+        <span style="font-size:12px;color:var(--muted)">Tiêu cực</span>
+        <div class="bar"><div class="bar-fill positive" style="width:72%"></div></div>
+        <span style="font-size:12px;color:var(--success)">Tích cực</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px">Khách hàng ban đầu lo lắng, hiện đã hài lòng sau khi được hỗ trợ.</p>
+    </div>
+
+    <div class="ai-section">
+      <h4>Gợi ý phản hồi</h4>
+      <div class="ai-suggestion" onclick="useSuggestion(this)">
+        <div class="label">Phân loại tự động</div>
+        Đơn hàng #3821 đang trong quá trình vận chuyển. Mã vận đơn: VNP-3821-TK. Dự kiến giao trong 1-2 ngày.
+      </div>
+      <div class="ai-suggestion" onclick="useSuggestion(this)">
+        <div class="label">Phản hồi nhanh</div>
+        Chị Mai thân mến, em đã ưu tiên giao đơn hàng của chị. Dự kiến nhận được vào ngày mai. Em sẽ gửi mã vận đơn mới cho chị nhé!
+      </div>
+    </div>
+
+    <div class="ai-section">
+      <h4>Thông tin khách hàng</h4>
+      <div class="customer-info">
+        <div class="row"><span class="label">Số đơn hàng</span><span>12</span></div>
+        <div class="row"><span class="label">Tổng chi tiêu</span><span>18.5 triệu</span></div>
+        <div class="row"><span class="label">Nhãn</span><span style="color:var(--accent)">VIP</span></div>
+        <div class="row"><span class="label">Đánh giá TB</span><span>4.8/5</span></div>
+      </div>
+    </div>
+
+    <div class="ai-section">
+      <h4>Knowledge Base</h4>
+      <div class="ai-suggestion" onclick="useSuggestion(this)">
+        <div class="label">Chính sách vận chuyển</div>
+        Giao hàng trong 3-5 ngày. Đơn VIP: giao trong 1-2 ngày. Miễn phí vận chuyển cho đơn > 500K.
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  // Auto-resize textarea
+  const textarea = document.getElementById('msg-input');
+  textarea.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+  });
+
+  // Quick reply insert
+  function insertReply(btn) {
+    textarea.value = btn.textContent;
+    textarea.focus();
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  // Use AI suggestion
+  function useSuggestion(el) {
+    const text = el.textContent.replace(/Phân loại tự động|Phản hồi nhanh|Chính sách vận chuyển/g, '').trim();
+    textarea.value = text;
+    textarea.focus();
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  // Get AI suggestion from API
+  async function getAISuggestion() {
+    const input = textarea.value.trim() || 'Gợi ý phản hồi cho khách hàng';
+    const urlParams = new URLSearchParams(window.location.search);
+    const conversationId = urlParams.get('id') || '1';
+
+    const result = await api.suggestReply({
+      conversation_id: conversationId,
+      message: input
+    });
+    if (result && result.suggestions) {
+      // Update AI panel suggestions
+      const suggestions = document.querySelectorAll('.ai-suggestion');
+      result.suggestions.forEach((s, i) => {
+        if (suggestions[i]) {
+          suggestions[i].querySelector('.label').textContent = s.label || 'Gợi ý AI';
+          const textNode = suggestions[i].childNodes[suggestions[i].childNodes.length - 1];
+          if (textNode) textNode.textContent = s.text || s;
+        }
+      });
+    } else {
+      textarea.value = 'Dựa trên lịch sử trò chuyện, bạn nên: 1) Xác nhận đã nhận phản hồi, 2) Hỏi thêm nhu cầu, 3) Đề xuất giải pháp.';
+    }
+  }
+
+  // Load messages from API
+  async function loadMessages() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const conversationId = urlParams.get('id') || '1';
+    const data = await api.getMessages(conversationId);
+    if (data && data.length > 0) {
+      const container = document.querySelector('.messages');
+      // Keep system message, replace rest
+      const systemMsg = container.querySelector('.msg.system');
+      container.innerHTML = '';
+      if (systemMsg) container.appendChild(systemMsg);
+
+      data.forEach(m => {
+        const group = document.createElement('div');
+        group.className = 'msg-group';
+        const isAgent = m.sender_type === 'agent';
+        const isAI = m.sender_type === 'ai';
+        const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+        group.innerHTML = `<span class="msg-label">${escHtml(m.sender_name || 'Unknown')} — ${time}</span><div class="msg ${isAI ? 'ai' : isAgent ? 'agent' : 'customer'}">${isAI ? '<div class="ai-badge">AI Assistant</div>' : ''}${escHtml(m.content || '')}</div>`;
+        container.appendChild(group);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  function escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Load on page ready
+  document.addEventListener('DOMContentLoaded', loadMessages);
+
+  // Refresh messages every 15s
+  setInterval(loadMessages, 15000);
+
+  // Send message
+  document.getElementById('send-btn').addEventListener('click', async function() {
+    const text = textarea.value.trim();
+    if (!text) return;
+
+    const messages = document.querySelector('.messages');
+    const group = document.createElement('div');
+    group.className = 'msg-group';
+    group.innerHTML = '<span class="msg-label">Nguyễn Quỳnh — ' + new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}) + '</span><div class="msg agent">' + text + '</div>';
+    messages.appendChild(group);
+    messages.scrollTop = messages.scrollHeight;
+    textarea.value = '';
+    textarea.style.height = 'auto';
+
+    // Send to API
+    const urlParams = new URLSearchParams(window.location.search);
+    const conversationId = urlParams.get('id') || '1';
+    await api.sendMessage({
+      conversation_id: conversationId,
+      sender_type: 'agent',
+      sender_name: 'Nguyễn Quỳnh',
+      content: text
+    });
+  });
+
+  // Enter to send
+  textarea.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      document.getElementById('send-btn').click();
+    }
+  });
+</script>
+
+<script src="api.js"></script>
+
+</body>
+</html>

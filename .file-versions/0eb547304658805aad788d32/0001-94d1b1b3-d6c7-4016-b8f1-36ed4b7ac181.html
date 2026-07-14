@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSKH AI — Trung tâm chăm sóc khách hàng</title>
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --surface: #ffffff;
+    --fg: #111318;
+    --muted: #5f6577;
+    --border: #e2e5ec;
+    --accent: #1a73e8;
+    --accent-hover: #1557b0;
+    --success: #17a34a;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Top nav */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 40px; height: 64px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-logo {
+    font-size: 18px; font-weight: 600; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .topbar-logo svg { width: 28px; height: 28px; }
+  .topbar-nav { display: flex; gap: 4px; margin-left: 40px; }
+  .topbar-nav a {
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 14px; font-weight: 500;
+    color: var(--muted); text-decoration: none;
+    transition: all .15s;
+  }
+  .topbar-nav a:hover { color: var(--fg); background: var(--bg); }
+  .topbar-nav a.active { color: var(--accent); background: rgba(26,115,232,.08); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .topbar-right .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 600;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 60px 40px 48px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .hero h1 {
+    font-size: 32px; font-weight: 700; letter-spacing: -0.03em;
+    line-height: 1.15; margin-bottom: 12px;
+  }
+  .hero p { color: var(--muted); font-size: 16px; max-width: 560px; }
+
+  /* Screen grid */
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    padding: 0 40px 80px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .screen-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-decoration: none; color: inherit;
+    transition: box-shadow .2s, border-color .2s;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .screen-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+  }
+  .screen-card .icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(26,115,232,.08);
+    color: var(--accent);
+  }
+  .screen-card h3 {
+    font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+  }
+  .screen-card p {
+    font-size: 14px; color: var(--muted); line-height: 1.5;
+  }
+  .screen-card .tag {
+    display: inline-block; margin-top: auto;
+    font-size: 12px; font-weight: 500;
+    padding: 3px 10px; border-radius: 999px;
+    background: rgba(26,115,232,.08); color: var(--accent);
+    letter-spacing: 0.01em;
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar" data-od-id="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#1a73e8"/><path d="M8 10h12v1.5H8zm0 3.25h12v1.5H8zm0 3.25h8v1.5H8z" fill="#fff"/></svg>
+    CSKH AI
+  </div>
+  <div class="topbar-nav">
+    <a href="index.html" class="active">Tổng quan</a>
+    <a href="conversations.html">Cuộc trò chuyện</a>
+    <a href="customer.html">Khách hàng</a>
+    <a href="knowledge-base.html">Cơ sở tri thức</a>
+    <a href="reports.html">Báo cáo</a>
+    <a href="facebook.html">Facebook</a>
+    <a href="ai-settings.html">AI Cài đặt</a>
+  </div>
+  <div class="topbar-right">
+    <div class="avatar">NQ</div>
+  </div>
+</nav>
+
+<section class="hero" data-od-id="hero">
+  <h1>Trung tâm Chăm sóc Khách hàng</h1>
+  <p>Quản lý hội thoại, hỗ trợ khách hàng với AI, theo dõi hiệu suất — tất cả ở một nơi.</p>
+</section>
+
+<div class="screens">
+
+  <a href="dashboard.html" class="screen-card" data-od-id="card-dashboard">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+    <h3>Dashboard</h3>
+    <p>Tổng quan hiệu suất, KPIs thời gian thực, hoạt động gần đây của đội CSKH.</p>
+    <span class="tab">Màn hình chính</span>
+  </a>
+
+  <a href="conversations.html" class="screen-card" data-od-id="card-conversations">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    </div>
+    <h3>Hội thoại</h3>
+    <p>Hộp thư đến hợp nhất từ Facebook Messenger, Zalo, web chat — lọc theo trạng thái.</p>
+    <span class="tag">Facebook Messenger</span>
+  </a>
+
+  <a href="chat.html" class="screen-card" data-od-id="card-chat">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </div>
+    <h3>Trò chuyện</h3>
+    <p>Giao diện chat 1-1 với gợi ý AI, phân loại tự động, gửi phản hồi nhanh.</p>
+    <span class="tag">AI Assistant</span>
+  </a>
+
+  <a href="customer.html" class="screen-card" data-od-id="card-customer">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <h3>Khách hàng</h3>
+    <p>Hồ sơ khách hàng, lịch sử mua hàng, ghi chú nội bộ, gắn nhãn tự động.</p>
+    <span class="tag">CRM</span>
+  </a>
+
+  <a href="knowledge-base.html" class="screen-card" data-od-id="card-kb">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    </div>
+    <h3>Cơ sở tri thức</h3>
+    <p>Quản lý câu trả lời mẫu, FAQ, chính sách — AI tự động gợi ý khi chat.</p>
+    <span class="tag">Knowledge</span>
+  </a>
+
+  <a href="reports.html" class="screen-card" data-od-id="card-reports">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </div>
+    <h3>Báo cáo</h3>
+    <p>Phân tích hiệu suất, thời gian phản hồi, tỷ lệ hài lòng, xu hướng theo tuần.</p>
+    <span class="tag">Analytics</span>
+  </a>
+
+  <a href="facebook.html" class="screen-card" data-od-id="card-facebook">
+    <div class="icon" style="background:rgba(24,119,242,.08);color:#1877f2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+    </div>
+    <h3>Facebook</h3>
+    <p>Kết nối Fanpage và Messenger, cấu hình webhook, AI Bot tự động trả lời.</p>
+    <span class="tab" style="background:rgba(24,119,242,.08);color:#1877f2">Integration</span>
+  </a>
+
+  <a href="ai-settings.html" class="screen-card" data-od-id="card-ai">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </div>
+    <h3>Cài đặt AI</h3>
+    <p>Cấu hình bot tự động, quy tắc phân loại, mẫu phản hồi, kết nối kênh.</p>
+    <span class="tag">Settings</span>
+  </a>
+
+</div>
+
+</body>
+</html>
